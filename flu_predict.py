@@ -1,16 +1,13 @@
 # Zespol: Jakub Mikuła
 # Model: model zespołowy łączący Ridge, PLS, Extra Trees i regresję logarytmiczną
-# Pomoc AI: ChatGPT-6.1 Sol: implementacja i cross-test modeli. Reszta jest dziełem zespołu, czyli mnie.
+# Pomoc AI: ChatGPT-6.1 Sol: implementacja, cross-test modeli.
 
+# Biblioteki użyte w wersjach konkursowych  
 import numpy as np
 import pandas as pd
 from datetime import date
 
 def flu_predict(year, region, infected, vaccinated, weather):
-
-    import numpy as np
-    import pandas as pd
-    from datetime import date
 
     DOMYSLNE_CECHY = [3.76358,3.3787,0.09737,-0.0383,11.02918,0.59393,0.10461,0.5269,0.0,3.74583,84.11607,-1.28036,-0.37336,0.73584]
 
@@ -292,6 +289,12 @@ def flu_predict(year, region, infected, vaccinated, weather):
 
     wynik = (1 - UDZIAL_RIDGE) * mieszanka + UDZIAL_RIDGE * ridge
     wynik = SKALA * wynik
+    
+    suma = wynik.sum()
+    if suma > 0:
+        srednia = wynik.mean()
+        wynik = np.maximum(0, srednia + 1.20 * (wynik - srednia))
+        wynik *= suma / wynik.sum()
 
     forecast = []
     for liczba in wynik:
@@ -299,11 +302,12 @@ def flu_predict(year, region, infected, vaccinated, weather):
 
     return forecast
 
+# Main do testów 
+
 if __name__ == "__main__":
     year = 2026
 
-    wojewodztwa = ["DOLNOŚLĄSKIE","KUJAWSKO-POMORSKIE","LUBELSKIE", "LUBUSKIE","ŁÓDZKIE","MAŁOPOLSKIE", "MAZOWIECKIE", "OPOLSKIE", "PODKARPACKIE", "PODLASKIE","POMORSKIE","ŚLĄSKIE","ŚWIĘTOKRZYSKIE","WARMIŃSKO-MAZURSKIE", "WIELKOPOLSKIE", "ZACHODNIOPOMORSKIE"
-    ]
+    wojewodztwa = ["DOLNOŚLĄSKIE","KUJAWSKO-POMORSKIE","LUBELSKIE", "LUBUSKIE","ŁÓDZKIE","MAŁOPOLSKIE", "MAZOWIECKIE", "OPOLSKIE", "PODKARPACKIE", "PODLASKIE","POMORSKIE","ŚLĄSKIE","ŚWIĘTOKRZYSKIE","WARMIŃSKO-MAZURSKIE", "WIELKOPOLSKIE", "ZACHODNIOPOMORSKIE"]
 
     for region in wojewodztwa:
         forecast = flu_predict(
@@ -313,7 +317,7 @@ if __name__ == "__main__":
             f"Data/{year}-{region}-vaccinated-data.csv",
             f"Data/{year}-{region}-weather-data.csv"
         )
-
         print(f"\n{region}")
+
         for tydzien, prognoza in zip(range(3, 8), forecast):
             print(f"Tydzień {tydzien}: {prognoza:.4f}")
