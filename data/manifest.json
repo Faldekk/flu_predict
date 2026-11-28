@@ -1,0 +1,51 @@
+{
+  "source": "https://ezdrowie.gov.pl/pobierz/14553",
+  "source_page": "https://ezdrowie.gov.pl/portal/home/badania-i-dane/raport-o-chorobach-zakaznych",
+  "retrieved_at_utc": "2026-11-28T19:49:44.415670+00:00",
+  "sha256": "4047ca7b63ddf0b8ec692589034319043d26a6faaecd68912ef4db78dc9c2954",
+  "snapshot": "data/raw/ezdrowie_20261128T194944_4047ca7b63dd.xlsx",
+  "rows": 7129,
+  "regions": [
+    "DOLNOŚLĄSKIE",
+    "KUJAWSKO-POMORSKIE",
+    "LUBELSKIE",
+    "LUBUSKIE",
+    "MAZOWIECKIE",
+    "MAŁOPOLSKIE",
+    "OPOLSKIE",
+    "PODKARPACKIE",
+    "PODLASKIE",
+    "POMORSKIE",
+    "WARMIŃSKO-MAZURSKIE",
+    "WIELKOPOLSKIE",
+    "ZACHODNIOPOMORSKIE",
+    "ŁÓDZKIE",
+    "ŚLĄSKIE",
+    "ŚWIĘTOKRZYSKIE"
+  ],
+  "diseases": [
+    "Grypa",
+    "COVID-19",
+    "RSV"
+  ],
+  "first_week": "2024-01-01",
+  "last_week": "2026-11-16",
+  "missing_weeks": {
+    "RSV/DOLNOŚLĄSKIE": 4,
+    "RSV/KUJAWSKO-POMORSKIE": 8,
+    "RSV/LUBELSKIE": 1,
+    "RSV/LUBUSKIE": 18,
+    "RSV/MAŁOPOLSKIE": 1,
+    "RSV/OPOLSKIE": 19,
+    "RSV/PODKARPACKIE": 4,
+    "RSV/PODLASKIE": 10,
+    "RSV/POMORSKIE": 4,
+    "RSV/WARMIŃSKO-MAZURSKIE": 16,
+    "RSV/ZACHODNIOPOMORSKIE": 7,
+    "RSV/ŁÓDZKIE": 9,
+    "RSV/ŚLĄSKIE": 1,
+    "RSV/ŚWIĘTOKRZYSKIE": 17
+  },
+  "unit": "reported_cases_per_100k",
+  "historical_revision_warning": "Historia pochodzi z obecnej wersji źródła. Nie znamy opóźnień zgłoszeń w dawnych dniach publikacji."
+}

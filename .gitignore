@@ -1,36 +1,37 @@
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
-.coverage.*
 htmlcov/
+build/
+dist/
 
-# Srodowiska wirtualne
+# Środowiska i edytory
 .venv/
 venv/
 env/
-
-# Lokalne dane i wyniki eksperymentow
-/Data/
-/outputs/
-/work/
-/archiwum_modeli*/
-
-# Ustawienia edytorow i systemu
 .vscode/
 .idea/
-.DS_Store
-Thumbs.db
-Desktop.ini
 
-# Sekrety i pliki tymczasowe
+# Dane pobierane i pliki wynikowe
+/data/raw/
+/data/processed/
+/reports/
+/archive/
+
+# Pliki lokalne
 .env
 .env.*
 !.env.example
+.DS_Store
+Thumbs.db
+Desktop.ini
 *.log
 *.tmp
 *.bak
 *~
+node_modules/
