@@ -45,7 +45,6 @@ def build_samples(
                 continue
 
             missing_lags = int((~observed).sum())
-            # Uzupełniamy tylko wejścia, korzystając z tego samego okna historii.
             median_level = np.median(history[observed])
             history = np.where(observed, history, median_level)
 
