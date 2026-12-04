@@ -79,6 +79,18 @@ def dashboard(data: pd.DataFrame, output: Path | None = None) -> Path:
             payload[key] = json.loads(
                 frame.to_json(orient="records", date_format="iso")
             )
+    historical = pd.DataFrame(payload["predictions"])
+    if not historical.empty:
+        history = historical[["disease", "region", "target_date", "target"]].dropna(
+            subset=["target"]
+        )
+        history = history.drop_duplicates(["disease", "region", "target_date"])
+        history = history.rename(columns={"target_date": "date", "target": "incidence"})
+        payload["benchmark_history"] = json.loads(
+            history.to_json(orient="records", date_format="iso")
+        )
+    else:
+        payload["benchmark_history"] = []
     template = (
         files("epidemiologia.web")
         .joinpath("dashboard.html")
