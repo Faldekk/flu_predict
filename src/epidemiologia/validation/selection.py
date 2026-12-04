@@ -7,7 +7,7 @@ COMPLEXITY = {"persistence": 0, "seasonal": 1, "ridge": 2, "sir": 3, "seir": 4,
               "hybrid_ridge": 8, "hybrid_hgb": 9}
 
 
-def common_observations(predictions):
+def common_observations(predictions: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     """Nieobecna opcjonalna biblioteka nie usuwa całego porównania."""
     available = predictions.groupby("model").prediction.apply(lambda x: np.isfinite(x).any())
     active = available[available].index.tolist()
@@ -20,7 +20,7 @@ def common_observations(predictions):
     return predictions[index.isin(shared) & predictions.model.isin(active)].copy(), active
 
 
-def choose_models(predictions, minimum_improvement=0.05):
+def choose_models(predictions: pd.DataFrame, minimum_improvement: float = 0.05) -> dict:
     shared, active = common_observations(predictions)
     choices = []
     for (disease, horizon), group in shared.groupby(["disease", "horizon"]):

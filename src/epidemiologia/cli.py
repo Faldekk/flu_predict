@@ -9,7 +9,8 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 
 from .data import download, ingest
-from .pipeline import backtest, forecast
+from .pipeline import backtest, forecast, prepare_data
+from .models import MODEL_NAMES
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -27,6 +28,28 @@ def create_parser() -> argparse.ArgumentParser:
     prediction.add_argument("--as-of", help="Ostatnia data obserwacji, np. 2026-10-26.")
     prediction.add_argument("--region", help="Województwo wyświetlane w terminalu.")
 
+    prediction.add_argument("--model", choices=["auto", *MODEL_NAMES], help="Jawny wybór uruchamia pipeline v2.")
+    prediction.add_argument("--disease", choices=["Grypa", "COVID-19", "RSV"])
+    prediction.add_argument("--output", type=Path, help="Katalog raportów v2.")
+
+    comparison = commands.add_parser("benchmark", help="Krocząca walidacja modeli v2.")
+    comparison.add_argument("--models", default="persistence,seasonal,ridge,hgb", help="Nazwy rozdzielone przecinkiem lub all.")
+    comparison.add_argument("--folds", type=int, default=4)
+    comparison.add_argument("--step", type=int, default=13)
+    comparison.add_argument("--sliding-weeks", type=int)
+    comparison.add_argument("--output", type=Path)
+    comparison.add_argument("--as-of")
+
+    diagnosis = commands.add_parser("diagnose", help="Krzywe uczenia, ablation i złożoność.")
+    diagnosis.add_argument("--overfitting", action="store_true")
+    diagnosis.add_argument("--folds", type=int, default=3)
+    diagnosis.add_argument("--output", type=Path)
+
+    analysis = commands.add_parser("sensitivity", help="Wrażliwość modelu mechanistycznego.")
+    analysis.add_argument("--model", choices=["sir", "seir", "sirs", "seirs"], default="seirs")
+    analysis.add_argument("--disease", choices=["Grypa", "COVID-19", "RSV"], default="Grypa")
+    analysis.add_argument("--region", default="ŁÓDZKIE")
+    analysis.add_argument("--output", type=Path)
     return parser
 
 
@@ -44,12 +67,28 @@ def main() -> None:
             print(json.dumps(metadata, ensure_ascii=False, indent=2))
         elif arguments.command == "backtest":
             backtest()
+        elif arguments.command == "benchmark":
+            from .experiments import benchmark
+            names = list(MODEL_NAMES) if arguments.models == "all" else list(dict.fromkeys(arguments.models.split(",")))
+            if set(names) - set(MODEL_NAMES):
+                raise ValueError(f"Nieznane modele: {sorted(set(names) - set(MODEL_NAMES))}")
+            benchmark(prepare_data(arguments.as_of), names, arguments.folds, arguments.step,
+                      arguments.output, arguments.sliding_weeks)
+        elif arguments.command == "diagnose":
+            from .validation.overfitting import diagnose
+            diagnose(prepare_data(), arguments.output, arguments.folds)
+        elif arguments.command == "sensitivity":
+            from .sensitivity import sensitivity
+            sensitivity(prepare_data(), arguments.model, arguments.disease, arguments.region.upper(), arguments.output)
+        elif getattr(arguments, "model", None) or getattr(arguments, "disease", None):
+            from .experiments import forecast_v2
+            forecast_v2(prepare_data(arguments.as_of), arguments.model or "hgb", arguments.disease, arguments.output)
         else:
             forecast(
                 as_of=getattr(arguments, "as_of", None),
                 region=getattr(arguments, "region", None),
             )
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, ImportError) as error:
         parser.exit(1, f"Błąd: {error}\n")
 
 

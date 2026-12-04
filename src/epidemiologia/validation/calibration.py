@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 
-def add_intervals(current: pd.DataFrame, previous: pd.DataFrame, minimum=10) -> pd.DataFrame:
+def add_intervals(current: pd.DataFrame, previous: pd.DataFrame, minimum: int = 10) -> pd.DataFrame:
     current = current.copy()
     current["lower90"], current["upper90"], current["calibration_n"] = np.nan, np.nan, 0
     if previous.empty:

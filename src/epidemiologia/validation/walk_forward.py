@@ -17,7 +17,8 @@ class Fold:
     history: pd.DataFrame
 
 
-def walk_forward(data, folds=4, step=13, min_train_weeks=52, sliding_weeks=None):
+def walk_forward(data: pd.DataFrame, folds: int = 4, step: int = 13,
+                 min_train_weeks: int = 52, sliding_weeks: int | None = None):
     """Jedna data wydania w foldzie. Żadna etykieta treningowa nie sięga origin."""
     if folds < 1 or step < 1 or min_train_weeks < 8:
         raise ValueError("Niepoprawne parametry walidacji.")
@@ -44,7 +45,7 @@ def walk_forward(data, folds=4, step=13, min_train_weeks=52, sliding_weeks=None)
         yield Fold(number, origin, training, testing, history)
 
 
-def run_validation(data, names, folds=4, step=13, min_train_weeks=52, sliding_weeks=None, parameters=None):
+def run_validation(data, names, folds=4, step=13, min_train_weeks=52, sliding_weeks=None, parameters=None, checkpoint=None):
     predictions, diagnostics, losses = [], [], []
     parameters = parameters or {}
     for fold in walk_forward(data, folds, step, min_train_weeks, sliding_weeks):
@@ -82,4 +83,6 @@ def run_validation(data, names, folds=4, step=13, min_train_weeks=52, sliding_we
             previous = pd.concat(predictions, ignore_index=True) if predictions else pd.DataFrame()
             output = add_intervals(output, previous)
             predictions.append(output)
+        if checkpoint is not None:
+            checkpoint(pd.concat(predictions, ignore_index=True), pd.DataFrame(diagnostics), pd.DataFrame(losses))
     return pd.concat(predictions, ignore_index=True), pd.DataFrame(diagnostics), pd.DataFrame(losses)
