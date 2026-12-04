@@ -27,13 +27,21 @@ class EpidemicModel(ForecastModel):
         self.parameters = {**MODEL_PARAMETERS, **parameters}
 
     def configuration(self):
-        return {"model": "hgb", "parameters": self.parameters, "drop_features": self.drop_features}
+        return {
+            "model": "hgb",
+            "parameters": self.parameters,
+            "drop_features": self.drop_features,
+        }
 
-    def fit(self, samples: pd.DataFrame, history: pd.DataFrame | None = None) -> "EpidemicModel":
+    def fit(
+        self, samples: pd.DataFrame, history: pd.DataFrame | None = None
+    ) -> "EpidemicModel":
         if samples.empty:
             raise ValueError("Brak danych treningowych.")
 
-        features = feature_matrix(samples).drop(columns=self.drop_features, errors="ignore")
+        features = feature_matrix(samples).drop(
+            columns=self.drop_features, errors="ignore"
+        )
         self.feature_columns = features.columns
         self.estimator = HistGradientBoostingRegressor(**self.parameters)
 
@@ -57,22 +65,39 @@ class EpidemicModel(ForecastModel):
 
 class LightGBMModel(EpidemicModel):
     """Opcjonalny model; brak biblioteki jest błędem, bez ukrytej zamiany."""
+
     def fit(self, samples, history=None):
         from lightgbm import LGBMRegressor
+
         features = feature_matrix(samples)
         self.feature_columns = features.columns
-        self.estimator = LGBMRegressor(n_estimators=100, num_leaves=15, min_child_samples=40,
-                                      reg_lambda=10, learning_rate=0.05, verbosity=-1,
-                                      random_state=2026, n_jobs=4, deterministic=True, force_col_wise=True)
+        self.estimator = LGBMRegressor(
+            n_estimators=100,
+            num_leaves=15,
+            min_child_samples=40,
+            reg_lambda=10,
+            learning_rate=0.05,
+            verbosity=-1,
+            random_state=2026,
+            n_jobs=4,
+            deterministic=True,
+            force_col_wise=True,
+        )
         self.estimator.fit(features, np.log1p(samples.target) - np.log1p(samples.level))
         return self
 
     def configuration(self):
-        return {"model": "lightgbm", "n_estimators": 100, "num_leaves": 15, "seed": 2026}
+        return {
+            "model": "lightgbm",
+            "n_estimators": 100,
+            "num_leaves": 15,
+            "seed": 2026,
+        }
 
 
 class SeparateDiseaseModel(ForecastModel):
     """Diagnostyczne porównanie wspólnego HGB z oddzielnymi modelami chorób."""
+
     def fit(self, samples, history=None):
         self.models = {d: EpidemicModel().fit(g) for d, g in samples.groupby("disease")}
         return self
@@ -81,5 +106,7 @@ class SeparateDiseaseModel(ForecastModel):
         result = np.full(len(samples), np.nan)
         for disease, positions in samples.groupby("disease").indices.items():
             if disease in self.models:
-                result[positions] = self.models[disease].predict(samples.iloc[positions])
+                result[positions] = self.models[disease].predict(
+                    samples.iloc[positions]
+                )
         return result

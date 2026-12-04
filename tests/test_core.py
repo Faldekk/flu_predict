@@ -27,21 +27,25 @@ from epidemiologia.pipeline import split_before
 class EpidemiologyTests(unittest.TestCase):
     def sample_series(self):
         dates = pd.date_range("2024-01-01", periods=120, freq="W-MON")
-        return pd.DataFrame({
-            "disease": "Grypa",
-            "region": "ŁÓDZKIE",
-            "date": dates,
-            "incidence": np.arange(120, dtype=float),
-        })
+        return pd.DataFrame(
+            {
+                "disease": "Grypa",
+                "region": "ŁÓDZKIE",
+                "date": dates,
+                "incidence": np.arange(120, dtype=float),
+            }
+        )
 
     def source_frame(self):
-        return pd.DataFrame({
-            "Choroba": ["Grypa", "COVID-19", "RSV"],
-            "Rok": [2024, 2024, 2024],
-            "Numer tygodnia": [1, 1, 1],
-            "Województwo": ["ŁÓDZKIE", "ŁÓDZKIE", "ŁÓDZKIE"],
-            "Liczba przypadków na 100k": [1.0, 2.0, 3.0],
-        })
+        return pd.DataFrame(
+            {
+                "Choroba": ["Grypa", "COVID-19", "RSV"],
+                "Rok": [2024, 2024, 2024],
+                "Numer tygodnia": [1, 1, 1],
+                "Województwo": ["ŁÓDZKIE", "ŁÓDZKIE", "ŁÓDZKIE"],
+                "Liczba przypadków na 100k": [1.0, 2.0, 3.0],
+            }
+        )
 
     def test_horizons_follow_calendar_weeks(self):
         samples = build_samples(self.sample_series())
@@ -133,10 +137,17 @@ class EpidemiologyTests(unittest.TestCase):
             project = Path(temporary)
             dataset = project / "data"
 
-            with patch("epidemiologia.data.ROOT", project), \
-                 patch("epidemiologia.data.DATA", dataset), \
-                 patch("epidemiologia.data.PROCESSED_FILE", dataset / "processed/weekly.csv"), \
-                 patch("epidemiologia.data.pd.read_excel", return_value=self.source_frame()):
+            with (
+                patch("epidemiologia.data.ROOT", project),
+                patch("epidemiologia.data.DATA", dataset),
+                patch(
+                    "epidemiologia.data.PROCESSED_FILE",
+                    dataset / "processed/weekly.csv",
+                ),
+                patch(
+                    "epidemiologia.data.pd.read_excel", return_value=self.source_frame()
+                ),
+            ):
                 metadata = ingest(b"sample", source=str(project / "dataset.xlsx"))
 
             self.assertEqual(metadata["source"], "dataset.xlsx")

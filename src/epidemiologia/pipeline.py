@@ -6,7 +6,16 @@ import json
 import numpy as np
 import pandas as pd
 
-from .data import REGIONS, require_complete_panel, DISEASES, OUTPUT, PROCESSED_FILE, atomic_write, download, load
+from .data import (
+    REGIONS,
+    require_complete_panel,
+    DISEASES,
+    OUTPUT,
+    PROCESSED_FILE,
+    atomic_write,
+    download,
+    load,
+)
 from .features import HORIZONS, build_samples
 from .models import EpidemicModel
 
@@ -39,7 +48,7 @@ def evaluate(samples: pd.DataFrame, prediction: np.ndarray) -> dict:
 
     return {
         "MAE": float(absolute_errors.mean()),
-        "RMSE": float(np.sqrt(np.mean(errors ** 2))),
+        "RMSE": float(np.sqrt(np.mean(errors**2))),
         "bias": float(errors.mean()),
         "WAPE": weighted_percentage_error,
         "samples": len(samples),
@@ -114,7 +123,9 @@ def forecast(as_of: str | None = None, region: str | None = None) -> pd.DataFram
 
     expected_rows = len(DISEASES) * len(REGIONS) * len(HORIZONS)
     if len(future) != expected_rows:
-        raise ValueError("Brak aktualnych wejść dla części regionów. Sprawdź manifest danych.")
+        raise ValueError(
+            "Brak aktualnych wejść dla części regionów. Sprawdź manifest danych."
+        )
 
     prediction = model.predict(future)
     lower, upper = prediction_intervals(future, prediction, widths)
@@ -155,11 +166,20 @@ def forecast(as_of: str | None = None, region: str | None = None) -> pd.DataFram
 
     print(f"Model dla {len(DISEASES)} chorób i {data['region'].nunique()} województw.")
     print(f"Ostatnia obserwacja: {latest_observation.date()}.")
-    display_columns = ["disease", "region", "target_date", "prediction", "lower90", "upper90"]
-    print(displayed[display_columns].to_string(
-        index=False,
-        float_format=lambda value: f"{value:.3f}",
-    ))
+    display_columns = [
+        "disease",
+        "region",
+        "target_date",
+        "prediction",
+        "lower90",
+        "upper90",
+    ]
+    print(
+        displayed[display_columns].to_string(
+            index=False,
+            float_format=lambda value: f"{value:.3f}",
+        )
+    )
     print(f"Zapisano {len(result)} prognozy w reports/forecast.csv.")
     return result
 
@@ -195,9 +215,8 @@ def backtest() -> pd.DataFrame:
             row.update(evaluate(observed, values))
 
             if name == "single_boost15":
-                within_interval = (
-                    (observed["target"] >= lower[disease_mask])
-                    & (observed["target"] <= upper[disease_mask])
+                within_interval = (observed["target"] >= lower[disease_mask]) & (
+                    observed["target"] <= upper[disease_mask]
                 )
                 row["interval90_coverage"] = float(within_interval.mean())
             metric_rows.append(row)

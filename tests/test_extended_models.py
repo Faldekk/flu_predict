@@ -5,12 +5,14 @@ from unittest.mock import patch
 import importlib.util
 import numpy as np
 import pandas as pd
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from synthetic import synthetic_panel
 from epidemiologia.features import build_samples
 from epidemiologia.models import create_model
 from epidemiologia.models.machine_learning import SeparateDiseaseModel
 from epidemiologia.models.hybrid import HybridModel, _OOS_CACHE
+
 
 class ExtendedModelTests(unittest.TestCase):
     @classmethod
@@ -23,9 +25,12 @@ class ExtendedModelTests(unittest.TestCase):
         self.assertEqual(len(model.models), 3)
         self.assertTrue(np.isfinite(model.predict(self.samples.iloc[:12])).all())
 
-    @unittest.skipUnless(importlib.util.find_spec("lightgbm"), "Optional LightGBM unavailable")
+    @unittest.skipUnless(
+        importlib.util.find_spec("lightgbm"), "Optional LightGBM unavailable"
+    )
     def test_lightgbm_is_actual_estimator(self):
         from lightgbm import LGBMRegressor
+
         model = create_model("lightgbm").fit(self.samples)
         self.assertIsInstance(model.estimator, LGBMRegressor)
         self.assertTrue(np.isfinite(model.predict(self.samples.iloc[:8])).all())
@@ -41,13 +46,19 @@ class ExtendedModelTests(unittest.TestCase):
         oos = self.samples[keys].copy()
         oos["prediction"] = oos.target * 0.8
         # W teście kontrolujemy kontrakt przekazanych reszt; rzeczywiste pochodzą z run_validation.
-        with patch("epidemiologia.validation.walk_forward.run_validation", return_value=(oos, pd.DataFrame(), pd.DataFrame())) as validation:
+        with patch(
+            "epidemiologia.validation.walk_forward.run_validation",
+            return_value=(oos, pd.DataFrame(), pd.DataFrame()),
+        ) as validation:
             for correction in ("ridge", "hgb"):
                 model = HybridModel(correction).fit(self.samples, self.data)
-                self.assertLess(model.residual_training_dates.target_date.max(), self.data.date.max())
+                self.assertLess(
+                    model.residual_training_dates.target_date.max(),
+                    self.data.date.max(),
+                )
                 future = build_samples(self.data, include_future=True)
                 future = future[future.origin == self.data.date.max()].iloc[:8]
-                with patch.object(model.base, "predict", return_value=np.full(8, 10.)):
+                with patch.object(model.base, "predict", return_value=np.full(8, 10.0)):
                     predicted = model.predict(future)
                 self.assertTrue(np.isfinite(predicted).all())
                 self.assertTrue((predicted >= 0).all())
@@ -57,7 +68,10 @@ class ExtendedModelTests(unittest.TestCase):
     def test_hybrid_fails_without_oos_history(self):
         _OOS_CACHE.clear()
         empty = self.samples.iloc[:0].assign(prediction=np.nan)
-        with patch("epidemiologia.validation.walk_forward.run_validation", return_value=(empty, pd.DataFrame(), pd.DataFrame())):
+        with patch(
+            "epidemiologia.validation.walk_forward.run_validation",
+            return_value=(empty, pd.DataFrame(), pd.DataFrame()),
+        ):
             with self.assertRaisesRegex(ValueError, "reszt OOS"):
                 HybridModel().fit(self.samples, self.data)
         _OOS_CACHE.clear()

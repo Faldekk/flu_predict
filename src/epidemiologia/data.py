@@ -15,14 +15,28 @@ import pandas as pd
 
 
 SOURCE = "https://ezdrowie.gov.pl/pobierz/14553"
-SOURCE_PAGE = "https://ezdrowie.gov.pl/portal/home/badania-i-dane/raport-o-chorobach-zakaznych"
+SOURCE_PAGE = (
+    "https://ezdrowie.gov.pl/portal/home/badania-i-dane/raport-o-chorobach-zakaznych"
+)
 DISEASES = ("Grypa", "COVID-19", "RSV")
 
 REGIONS = (
-    "DOLNOŚLĄSKIE", "KUJAWSKO-POMORSKIE", "LUBELSKIE", "LUBUSKIE",
-    "ŁÓDZKIE", "MAŁOPOLSKIE", "MAZOWIECKIE", "OPOLSKIE", "PODKARPACKIE",
-    "PODLASKIE", "POMORSKIE", "ŚLĄSKIE", "ŚWIĘTOKRZYSKIE",
-    "WARMIŃSKO-MAZURSKIE", "WIELKOPOLSKIE", "ZACHODNIOPOMORSKIE",
+    "DOLNOŚLĄSKIE",
+    "KUJAWSKO-POMORSKIE",
+    "LUBELSKIE",
+    "LUBUSKIE",
+    "ŁÓDZKIE",
+    "MAŁOPOLSKIE",
+    "MAZOWIECKIE",
+    "OPOLSKIE",
+    "PODKARPACKIE",
+    "PODLASKIE",
+    "POMORSKIE",
+    "ŚLĄSKIE",
+    "ŚWIĘTOKRZYSKIE",
+    "WARMIŃSKO-MAZURSKIE",
+    "WIELKOPOLSKIE",
+    "ZACHODNIOPOMORSKIE",
 )
 
 
@@ -31,11 +45,18 @@ def require_complete_panel(data: pd.DataFrame) -> None:
     expected = {(d, r) for d in DISEASES for r in REGIONS}
     actual = set(data[["disease", "region"]].itertuples(index=False, name=None))
     if actual != expected:
-        raise ValueError(f"Niepełny panel. Brak: {sorted(expected - actual)}; nadmiar: {sorted(actual - expected)}")
+        raise ValueError(
+            f"Niepełny panel. Brak: {sorted(expected - actual)}; nadmiar: {sorted(actual - expected)}"
+        )
 
 
 _SOURCE_ROOT = Path(__file__).resolve().parents[2]
-ROOT = Path(os.environ.get("EPIDEMIOLOGY_HOME", str(_SOURCE_ROOT if (_SOURCE_ROOT / "pyproject.toml").exists() else Path.cwd()))).resolve()
+ROOT = Path(
+    os.environ.get(
+        "EPIDEMIOLOGY_HOME",
+        str(_SOURCE_ROOT if (_SOURCE_ROOT / "pyproject.toml").exists() else Path.cwd()),
+    )
+).resolve()
 DATA = ROOT / "data"
 OUTPUT = ROOT / "reports"
 PROCESSED_FILE = DATA / "processed" / "weekly.csv"
@@ -130,7 +151,9 @@ def ingest(content: bytes, source: str = SOURCE) -> dict:
             observations["date"].max(),
             freq="W-MON",
         )
-        missing_count = len(expected_weeks.difference(pd.DatetimeIndex(observations["date"])))
+        missing_count = len(
+            expected_weeks.difference(pd.DatetimeIndex(observations["date"]))
+        )
         if missing_count:
             gaps[f"{disease}/{region}"] = missing_count
 
@@ -165,7 +188,9 @@ def download() -> dict:
     """Pobiera oficjalny arkusz i ponawia próbę przy błędach połączenia."""
     for attempt in range(3):
         try:
-            request = Request(SOURCE, headers={"User-Agent": "EpidemiologiaResearch/0.1"})
+            request = Request(
+                SOURCE, headers={"User-Agent": "EpidemiologiaResearch/0.1"}
+            )
             with urlopen(request, timeout=60) as response:
                 return ingest(response.read())
         except (OSError, TimeoutError):

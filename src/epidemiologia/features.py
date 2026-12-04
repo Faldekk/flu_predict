@@ -30,14 +30,18 @@ def build_samples(
     """Tworzy jedną próbkę dla choroby, regionu, początku i horyzontu."""
     rows = []
     horizons = tuple(horizons)
-    if not horizons or any(int(horizon) != horizon or not 1 <= horizon <= 8 for horizon in horizons):
+    if not horizons or any(
+        int(horizon) != horizon or not 1 <= horizon <= 8 for horizon in horizons
+    ):
         raise ValueError("Horyzonty muszą być liczbami całkowitymi od 1 do 8.")
 
-    for (disease, region), observations in data.groupby(["disease", "region"], sort=True):
+    for (disease, region), observations in data.groupby(
+        ["disease", "region"], sort=True
+    ):
         series = observations.set_index("date")["incidence"]
         series = series.sort_index().asfreq("W-MON")
 
-        for origin in series.index[LAGS - 1:]:
+        for origin in series.index[LAGS - 1 :]:
             history = series.loc[:origin].tail(LAGS).to_numpy(float)
             observed = np.isfinite(history)
 

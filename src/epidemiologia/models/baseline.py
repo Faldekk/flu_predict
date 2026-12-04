@@ -1,6 +1,8 @@
 """Jawne modele odniesienia bez dopasowania parametrów."""
+
 import numpy as np
 from .base import ForecastModel
+
 
 class BaselineModel(ForecastModel):
     def __init__(self, seasonal: bool = False):

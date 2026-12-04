@@ -1,10 +1,13 @@
 """Niezmienniki równań i obserwacji, niezależne od skuteczności prognoz."""
+
 import sys
 from pathlib import Path
 import unittest
 import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from epidemiologia.models.compartmental import Biology, simulate, CompartmentalModel
+
 
 class MechanisticTests(unittest.TestCase):
     def test_population_and_nonnegative(self):
@@ -45,12 +48,25 @@ class MechanisticTests(unittest.TestCase):
 
     def test_calibration_reproducible_and_missing_observation(self):
         import pandas as pd
+
         values, _ = simulate("seirs", Biology(), 0.3, 0.001, 0, 20)
-        data = pd.DataFrame({"date": pd.date_range("2024-01-01", periods=20, freq="W-MON"),
-                             "disease": "Grypa", "region": "ŁÓDZKIE", "incidence": values})
+        data = pd.DataFrame(
+            {
+                "date": pd.date_range("2024-01-01", periods=20, freq="W-MON"),
+                "disease": "Grypa",
+                "region": "ŁÓDZKIE",
+                "incidence": values,
+            }
+        )
         data = data.drop(index=5)
-        samples = pd.DataFrame({"disease": ["Grypa"] * 8, "region": ["ŁÓDZKIE"] * 8,
-                                "origin": data.date.max(), "horizon": range(1, 9)})
+        samples = pd.DataFrame(
+            {
+                "disease": ["Grypa"] * 8,
+                "region": ["ŁÓDZKIE"] * 8,
+                "origin": data.date.max(),
+                "horizon": range(1, 9),
+            }
+        )
         a = CompartmentalModel().fit(samples, data)
         b = CompartmentalModel().fit(samples, data)
         np.testing.assert_allclose(a.predict(samples), b.predict(samples))
@@ -59,10 +75,23 @@ class MechanisticTests(unittest.TestCase):
 
     def test_failure_is_visible_not_silent_fallback(self):
         import pandas as pd
-        data = pd.DataFrame({"date": pd.to_datetime(["2024-01-01"]), "disease": ["RSV"],
-                             "region": ["ŁÓDZKIE"], "incidence": [1.]})
-        samples = pd.DataFrame({"disease": ["RSV"], "region": ["ŁÓDZKIE"],
-                                "origin": data.date, "horizon": [1]})
+
+        data = pd.DataFrame(
+            {
+                "date": pd.to_datetime(["2024-01-01"]),
+                "disease": ["RSV"],
+                "region": ["ŁÓDZKIE"],
+                "incidence": [1.0],
+            }
+        )
+        samples = pd.DataFrame(
+            {
+                "disease": ["RSV"],
+                "region": ["ŁÓDZKIE"],
+                "origin": data.date,
+                "horizon": [1],
+            }
+        )
         model = CompartmentalModel().fit(samples, data)
         self.assertTrue(np.isnan(model.predict(samples)[0]))
         self.assertEqual(model.diagnostics[0]["status"], "failed")
