@@ -112,3 +112,27 @@ class StudyTests(unittest.TestCase):
             second = freeze(data, directory)
             self.assertEqual(first, second)
             self.assertEqual(before, second.with_suffix(".json").read_bytes())
+
+
+class CurrentVintageCalibrationTests(unittest.TestCase):
+    def test_current_bank_is_used_before_old_benchmark(self):
+        from epidemiologia.study import calibrate
+        from epidemiologia.experiments import forecast_v2
+
+        with tempfile.TemporaryDirectory() as directory:
+            data = synthetic_panel(110)
+            Path(directory, "model_selection.json").write_text(
+                json.dumps({"choices": [{"model": "persistence"}]})
+            )
+            Path(directory, "benchmark_predictions.csv").write_text(
+                "invalid_old_schema\n1\n"
+            )
+            with patch("builtins.print"):
+                bank = calibrate(data, directory)
+                result = forecast_v2(data, "persistence", output=directory)
+            self.assertEqual(bank.origin.nunique(), 6)
+            self.assertEqual(len(result), 384)
+            self.assertTrue(result.lower90.notna().all())
+            self.assertTrue(
+                Path(directory, "current_calibration_metadata.json").exists()
+            )

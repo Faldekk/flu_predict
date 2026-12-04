@@ -364,7 +364,9 @@ def forecast_v2(
             "Niepełna prognoza: szczegóły w forecast_failures.json; brak cichej prognozy awaryjnej."
         )
     # Kalibracja na dawnych predykcjach benchmarku, wyłącznie etykiety wcześniejsze niż origin.
-    historical_path = output / "benchmark_predictions.csv"
+    historical_path = output / "current_calibration_predictions.csv"
+    if not historical_path.exists():
+        historical_path = output / "benchmark_predictions.csv"
     past = (
         pd.read_csv(historical_path, parse_dates=["origin", "target_date"])
         if historical_path.exists()

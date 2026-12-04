@@ -168,3 +168,34 @@ def freeze(data: pd.DataFrame, output: Path | None = None):
         write_json(path.with_suffix(".json"), metadata)
     print(f"Zamrożono protokół: {path.name}")
     return path
+
+
+def calibrate(data: pd.DataFrame, output: Path | None = None):
+    """Przelicz bank OOS na aktualnym snapshotcie po rewizjach źródła."""
+    import json
+    from .validation.walk_forward import run_validation
+
+    output = Path(output or OUTPUT / "study")
+    selection_path = output / "model_selection.json"
+    if selection_path.exists():
+        selected = json.loads(selection_path.read_text(encoding="utf-8"))
+        names = sorted({row["model"] for row in selected["choices"]})
+    else:
+        names = ["persistence", "seasonal", "ridge", "hgb", "lightgbm"]
+    metadata = experiment_metadata(
+        data,
+        {
+            "models": names,
+            "folds": 6,
+            "step": 8,
+            "purpose": "OOS calibration on current data vintage",
+        },
+    )
+    predictions, _, _ = run_validation(data, names, folds=6, step=8)
+    atomic_write(
+        output / "current_calibration_predictions.csv",
+        predictions.to_csv(index=False).encode("utf-8"),
+    )
+    write_json(output / "current_calibration_metadata.json", metadata)
+    print("Bank kalibracji przeliczony na aktualnym snapshotcie.")
+    return predictions

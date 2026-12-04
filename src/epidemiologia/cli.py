@@ -81,6 +81,10 @@ def create_parser() -> argparse.ArgumentParser:
         "--snapshot", type=Path, help="Zamrożony CSV do odtworzenia eksperymentu."
     )
     research.add_argument("--output", type=Path)
+    calibration = commands.add_parser(
+        "calibrate", help="Przelicz kalibrację OOS po aktualizacji źródła."
+    )
+    calibration.add_argument("--output", type=Path)
     board = commands.add_parser(
         "dashboard", help="Zbuduj lokalny interaktywny raport HTML."
     )
@@ -120,6 +124,10 @@ def main() -> None:
             else:
                 research_data = prepare_data()
             study(research_data, arguments.folds, arguments.step, arguments.output)
+        elif arguments.command == "calibrate":
+            from .study import calibrate
+
+            calibrate(prepare_data(), arguments.output)
         elif arguments.command == "freeze":
             from .study import freeze
 

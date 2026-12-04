@@ -44,3 +44,5 @@ reports/study/dashboard.html działa lokalnie i offline. Filtry: choroba, region
 ## Ograniczenia
 
 Ocena pozostaje rozwojowa: 2026 był wcześniej używany do wyboru parametrów. Nakładające się horyzonty i regionalne fale są skorelowane. 23 daty nie tworzą 23 niezależnych sezonów. Metadane wykrywają zmiany plików podczas opracowywania raportów; modele i ich parametry nie były zmieniane podczas trenowania. Kolejny krok badawczy to ocena na nowych publikacjach przy zamrożonym protokole.
+
+Po rewizji źródła wykonano ponowną kalibrację OOS na bieżącym snapshotcie (6 dat co 8 tygodni). Aktualna prognoza korzysta z osobnego current_calibration_predictions.csv, a główne historyczne porównanie pozostaje opisane pierwotnym hashem danych. Test integracyjny potwierdza pierwszeństwo nowego banku przed starym benchmarkiem.
