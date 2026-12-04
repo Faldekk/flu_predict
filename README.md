@@ -92,3 +92,36 @@ python -m coverage report
 ```
 
 GitHub Actions sprawdza instalację, CLI, `pip check` i testy na Pythonie 3.12/3.13/3.14, Windows i Linux. Raport coverage jest artefaktem workflow. Uruchomienie macierzy zdalnej wymaga wypchnięcia brancha. Dashboard pozostaje kolejnym etapem po ocenie jakości modeli.
+
+## Rozszerzona ocena i dashboard
+
+```powershell
+python main.py study --folds 23 --step 4
+python main.py forecast --model auto --output reports/study
+python main.py dashboard
+python main.py freeze
+python main.py refresh --output reports/study
+```
+
+`study` obejmuje 23 daty od stycznia 2025 do września 2026 dla pierwotnego snapshotu. `--snapshot plik.csv` pozwala odtworzyć eksperyment na zapisanej migawce. Późniejsze snapshoty przesuwają daty okien. Wiersze i okna są skorelowane; 23 daty nie oznaczają 23 niezależnych sezonów.
+
+Główna analiza sekwencyjna porównuje pięciu stałych kandydatów: persistence, seasonal, Ridge, HGB i LightGBM. SARIMA pozostaje dodatkowym benchmarkiem, ponieważ brak długiej historii w pierwszych oknach usuwałby pierwszą zimę ze wspólnego porównania. `sequential_auto.csv` zawiera rzeczywistą ocenę historycznego wyboru auto; `auto_decisions.csv` zapisuje daty ostatnich użytych celów. Pierwsze okna są rozruchem i używają persistence. Nie używamy wyników bieżącego ani przyszłych okien do wyboru modelu.
+
+`interval_strategies.csv` porównuje kalibrację wspólną z zależną od trendu wejściowego. Dla tej drugiej wymagamy co najmniej trzech różnych wcześniejszych dat prognoz; przy niedostatecznej historii stosujemy wspólną pulę. Różne regiony tej samej daty nie są niezależnymi sezonami. Diagnostyka dużej aktywności jest retrospektywna i nie trafia do cech. Nowy wariant pozostaje eksperymentalny do prospektywnego potwierdzenia. [Wyniki 23 okien i ocena selektora](docs/study-results.md).
+
+Otwórz `reports/study/dashboard.html` w przeglądarce. Dashboard działa bez serwera i internetu. Ma filtry choroby, województwa, modelu i horyzontu, historię, prognozy z przedziałami, ranking oraz diagnostykę dużej aktywności. Ranking regionalny korzysta ze wspólnych obserwacji. Brak wyniku jest pokazywany jako brak, nie jako zero.
+
+`freeze` zapisuje niezmienny protokół i migawkę danych. `refresh` pobiera nową publikację i ocenia zapisane prognozy tylko dla tygodni rozpoczynających się po ich faktycznym zapisaniu. Częstsze pobieranie samo nie tworzy niezależnego testu.
+
+### Formatowanie
+
+```powershell
+npm ci
+npm run format
+npm run format:check
+python -m pip install ruff==0.17.6
+python -m ruff format src tests main.py
+python -m ruff format --check src tests main.py
+```
+
+Prettier formatuje HTML/CSS/JavaScript dashboardu, Markdown, JSON i workflow YAML. Kod Pythona formatuje Ruff. Wygenerowane dane, raporty i archiwum są wyłączone z formatowania.

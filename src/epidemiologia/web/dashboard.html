@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Obserwatorium · Prognozy epidemiologiczne</title>
+    <style>
+      :root {
+        font:
+          15px system-ui,
+          sans-serif;
+        color: #173c41;
+        background: #f2f5f2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1320px;
+        margin: auto;
+        padding: 36px 28px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+      }
+      h1 {
+        font-size: 38px;
+        letter-spacing: -1.6px;
+        margin: 6px 0 12px;
+      }
+      h2 {
+        font-size: 20px;
+        margin-top: 0;
+      }
+      .eyebrow {
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        font-size: 11px;
+        color: #52756f;
+      }
+      .badge {
+        background: #e2ece4;
+        padding: 9px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+      .lead {
+        max-width: 720px;
+        color: #59716e;
+        line-height: 1.6;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin: 28px 0;
+      }
+      label {
+        display: grid;
+        gap: 7px;
+        font-size: 12px;
+        color: #52756f;
+      }
+      select {
+        font: inherit;
+        padding: 12px;
+        background: white;
+        border: 1px solid #c9d8d1;
+        border-radius: 9px;
+        min-width: 145px;
+        color: #173c41;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+      .card,
+      .panel {
+        background: #fff;
+        border: 1px solid #dfe7df;
+        border-radius: 15px;
+        padding: 22px;
+      }
+      .card strong {
+        display: block;
+        font-size: 30px;
+        font-weight: 550;
+        margin: 12px 0;
+      }
+      .card span {
+        font-size: 12px;
+        color: #61766d;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 18px;
+        margin-top: 20px;
+      }
+      .panel.full {
+        margin-top: 20px;
+      }
+      svg {
+        width: 100%;
+        height: auto;
+        min-height: 180px;
+      }
+      .legend {
+        display: flex;
+        gap: 20px;
+        color: #60776d;
+        font-size: 12px;
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 5px;
+      }
+      .scroll {
+        max-height: 430px;
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 12px 8px;
+        border-bottom: 1px solid #e6ece6;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        color: #5e786e;
+        font-weight: 500;
+      }
+      .note {
+        font-size: 12px;
+        line-height: 1.7;
+        color: #60756b;
+        margin: 20px 0;
+      }
+      .empty {
+        padding: 30px;
+        color: #7a6252;
+      }
+      footer {
+        margin-top: 28px;
+        font-size: 11px;
+        color: #6d8278;
+      }
+      @media (max-width: 800px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        h1 {
+          font-size: 29px;
+        }
+        main {
+          padding: 24px 16px;
+        }
+        header {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="eyebrow">Regional epidemiology / research</div>
+          <h1>Obserwatorium zakażeń</h1>
+        </div>
+        <div class="badge">Ocena rozwojowa · 16 województw</div>
+      </header>
+      <p class="lead">
+        Tygodniowa zapadalność, prognozy i ich rzeczywiste błędy. Porównuj modele dla grypy,
+        COVID-19 i RSV na tych samych obserwacjach.
+      </p>
+      <div class="filters">
+        <label>Choroba<select id="disease"></select></label
+        ><label>Województwo<select id="region"></select></label
+        ><label>Model<select id="model"></select></label
+        ><label>Horyzont<select id="horizon"></select></label>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <span>MAE · wybrana choroba i horyzont</span><strong id="mae">—</strong
+          ><span>przypadków /100 tys.</span>
+        </div>
+        <div class="card">
+          <span>Bias</span><strong id="bias">—</strong><span>plus oznacza przeszacowanie</span>
+        </div>
+        <div class="card">
+          <span>Pokrycie przedziału 90%</span><strong id="coverage">—</strong
+          ><span id="intervalCount">dostępne przedziały</span>
+        </div>
+        <div class="card">
+          <span>Ostatnia obserwacja</span><strong id="latest" style="font-size: 22px">—</strong
+          ><span id="level">przypadków /100 tys.</span>
+        </div>
+      </div>
+      <div class="grid">
+        <section class="panel">
+          <h2>Historia i prognozy</h2>
+          <div class="legend">
+            <span><i class="dot" style="background: #187b76"></i>Obserwacje</span
+            ><span><i class="dot" style="background: #c17941"></i>Prognozy</span
+            ><span>Pasmo: empiryczny przedział 90%</span>
+          </div>
+          <svg
+            id="chart"
+            viewBox="0 0 820 330"
+            role="img"
+            aria-label="Historia zapadalności i prognozy"
+          ></svg>
+          <p class="note">
+            Dla auto: najnowsza zapisana prognoza. Dla pozostałych modeli: historyczne prognozy
+            wybranego horyzontu. Punktowe błędy i pokrycie mogą dotyczyć różnych liczebności.
+          </p>
+        </section>
+        <section class="panel">
+          <h2>Porównanie modeli</h2>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>MAE</th>
+                  <th>N</th>
+                </tr>
+              </thead>
+              <tbody id="ranking"></tbody>
+            </table>
+          </div>
+          <p class="note">
+            Ranking dotyczy wybranego województwa, choroby i horyzontu. Auto wybierano wyłącznie na
+            zakończonych wcześniejszych oknach.
+          </p>
+        </section>
+      </div>
+      <section class="panel full">
+        <h2>Jakość przedziałów podczas dużej aktywności</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Kalibracja</th>
+                <th>Pokrycie</th>
+                <th>Średnia szerokość</th>
+                <th>WIS90</th>
+                <th>N</th>
+              </tr>
+            </thead>
+            <tbody id="intervals"></tbody>
+          </table>
+        </div>
+        <p class="note">
+          Duża aktywność: retrospektywny górny kwintyl choroby i sezonu, używany wyłącznie do oceny.
+          Strategie porównano na wspólnych celach. Wariant zależny od trendu pozostaje
+          eksperymentalny.
+        </p>
+      </section>
+      <footer>
+        Źródło: Centrum e-Zdrowia · Dane raportowane, nie wszystkie zakażenia · Brak danych nie
+        oznacza zera · Wyniki 2026 nie stanowią niezależnego testu końcowego
+      </footer>
+    </main>
+    <script id="epidemic-data" type="application/json">
+      __EPIDEMIC_DATA__
+    </script>
+    <script>
+      const data = JSON.parse(document.getElementById('epidemic-data').textContent);
+      const el = (id) => document.getElementById(id);
+      const fmt = (x) => (Number.isFinite(x) ? x.toFixed(2) : '—');
+      function options(id, values, selected) {
+        values.forEach((v) => {
+          const o = document.createElement('option');
+          o.value = v;
+          o.textContent = v;
+          el(id).append(o);
+        });
+        if (selected) el(id).value = selected;
+        el(id).addEventListener('change', render);
+      }
+      options('disease', ['Grypa', 'COVID-19', 'RSV']);
+      options('region', [...new Set(data.history.map((x) => x.region))].sort(), 'ŁÓDZKIE');
+      options('model', ['auto', ...new Set(data.predictions.map((x) => x.model))]);
+      options('horizon', [1, 2, 3, 4, 5, 6, 7, 8]);
+      function table(id, rows) {
+        el(id).replaceChildren();
+        rows.forEach((values) => {
+          const row = document.createElement('tr');
+          values.forEach((value) => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.append(cell);
+          });
+          el(id).append(row);
+        });
+      }
+      function render() {
+        const disease = el('disease').value,
+          region = el('region').value,
+          model = el('model').value,
+          horizon = Number(el('horizon').value);
+        const matches = (x) => x.disease === disease && x.region === region;
+        const history = data.history.filter(matches).sort((a, b) => a.date.localeCompare(b.date));
+        const latest = history.at(-1);
+        el('latest').textContent = latest ? latest.date.slice(0, 10) : '—';
+        el('level').textContent = latest ? fmt(latest.incidence) + ' /100 tys.' : 'Brak danych';
+        const historical = [...data.predictions, ...data.auto].filter(
+          (x) =>
+            matches(x) &&
+            x.horizon === horizon &&
+            Number.isFinite(x.target) &&
+            Number.isFinite(x.prediction),
+        );
+        const chosen = historical.filter((x) => x.model === model);
+        const avg = (xs, f) => (xs.length ? xs.reduce((s, x) => s + f(x), 0) / xs.length : NaN);
+        el('mae').textContent = fmt(avg(chosen, (x) => Math.abs(x.prediction - x.target)));
+        el('bias').textContent = fmt(avg(chosen, (x) => x.prediction - x.target));
+        const intervals = chosen.filter(
+          (x) => Number.isFinite(x.lower90) && Number.isFinite(x.upper90),
+        );
+        const coverage = avg(intervals, (x) =>
+          Number(x.target >= x.lower90 && x.target <= x.upper90),
+        );
+        el('coverage').textContent = Number.isFinite(coverage)
+          ? (coverage * 100).toFixed(1) + '%'
+          : '—';
+        el('intervalCount').textContent =
+          intervals.length + ' dostępnych przedziałów / ' + chosen.length + ' celów';
+        const ranking = [...new Set(historical.map((x) => x.model))]
+          .map((name) => {
+            const group = historical.filter((x) => x.model === name);
+            return {
+              name,
+              n: group.length,
+              mae: avg(group, (x) => Math.abs(x.target - x.prediction)),
+            };
+          })
+          .sort((a, b) => a.mae - b.mae);
+        table(
+          'ranking',
+          ranking.map((x) => [x.name, fmt(x.mae), x.n]),
+        );
+        table(
+          'intervals',
+          data.intervals
+            .filter((x) => x.disease === disease && x.activity === 'high')
+            .map((x) => [
+              x.model,
+              x.interval_strategy,
+              fmt(x.coverage90 * 100) + '%',
+              fmt(x.mean_interval_width),
+              fmt(x.WIS90),
+              x.interval_samples,
+            ]),
+        );
+        const future = model === 'auto' ? data.forecast.filter(matches) : chosen;
+        draw(history.slice(-104), future);
+      }
+      function draw(history, forecast) {
+        const svg = el('chart');
+        svg.replaceChildren();
+        if (!history.length) return;
+        const ns = 'http://www.w3.org/2000/svg';
+        const make = (tag, attrs, text) => {
+          const node = document.createElementNS(ns, tag);
+          Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+          if (text !== undefined) node.textContent = text;
+          svg.append(node);
+          return node;
+        };
+        const valid = forecast
+          .filter((x) => Number.isFinite(x.prediction))
+          .sort((a, b) => a.target_date.localeCompare(b.target_date));
+        const dates = [
+          ...history.map((x) => Date.parse(x.date)),
+          ...valid.map((x) => Date.parse(x.target_date)),
+        ];
+        const lo = Math.min(...dates),
+          hi = Math.max(...dates);
+        const ymax =
+          Math.max(
+            1,
+            ...history.map((x) => x.incidence),
+            ...valid.map((x) => (Number.isFinite(x.upper90) ? x.upper90 : x.prediction)),
+          ) * 1.12;
+        const x = (d) => 58 + ((Date.parse(d) - lo) / Math.max(1, hi - lo)) * 735;
+        const y = (v) => 270 - (v / ymax) * 235;
+        for (let i = 0; i < 5; i++) {
+          const value = (ymax * i) / 4;
+          make('line', { x1: 58, x2: 793, y1: y(value), y2: y(value), stroke: '#e1e9e2' });
+          make(
+            'text',
+            { x: 48, y: y(value) + 4, 'text-anchor': 'end', fill: '#718378', 'font-size': 11 },
+            fmt(value),
+          );
+        }
+        const path = (points) =>
+          points.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join(' ');
+        const band = valid.filter((v) => Number.isFinite(v.lower90) && Number.isFinite(v.upper90));
+        if (band.length)
+          make('path', {
+            d:
+              path([
+                ...band.map((v) => [x(v.target_date), y(v.upper90)]),
+                ...band
+                  .slice()
+                  .reverse()
+                  .map((v) => [x(v.target_date), y(v.lower90)]),
+              ]) + ' Z',
+            fill: '#e8cdb5',
+            opacity: 0.45,
+          });
+        make('path', {
+          d: path(history.map((v) => [x(v.date), y(v.incidence)])),
+          fill: 'none',
+          stroke: '#187b76',
+          'stroke-width': 2.5,
+        });
+        if (valid.length)
+          make('path', {
+            d: path(valid.map((v) => [x(v.target_date), y(v.prediction)])),
+            fill: 'none',
+            stroke: '#c17941',
+            'stroke-width': 2.5,
+            'stroke-dasharray': '6 4',
+          });
+        [lo, (lo + hi) / 2, hi].forEach((t) =>
+          make(
+            'text',
+            {
+              x: x(new Date(t).toISOString()),
+              y: 302,
+              'text-anchor': 'middle',
+              fill: '#718378',
+              'font-size': 11,
+            },
+            new Date(t).toISOString().slice(0, 10),
+          ),
+        );
+      }
+      render();
+    </script>
+  </body>
+</html>

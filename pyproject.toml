@@ -29,3 +29,5 @@ test = ["coverage>=7.6,<8"]
 
 [tool.setuptools.package-data]
 "epidemiologia.configs" = ["*.yaml"]
+
+"epidemiologia.web" = ["*.html"]

@@ -1,10 +1,10 @@
 {
   "source": "https://ezdrowie.gov.pl/pobierz/14553",
   "source_page": "https://ezdrowie.gov.pl/portal/home/badania-i-dane/raport-o-chorobach-zakaznych",
-  "retrieved_at_utc": "2026-11-28T19:49:44.415670+00:00",
-  "sha256": "4047ca7b63ddf0b8ec692589034319043d26a6faaecd68912ef4db78dc9c2954",
-  "snapshot": "data/raw/ezdrowie_20261128T194944_4047ca7b63dd.xlsx",
-  "rows": 7129,
+  "retrieved_at_utc": "2026-12-04T07:47:09.099599+00:00",
+  "sha256": "f55c922c89d84dcdefc7baac09991a57aa9050da090bf36ed449c8ba0aa905c9",
+  "snapshot": "data/raw/ezdrowie_20261204T074709_f55c922c89d8.xlsx",
+  "rows": 7177,
   "regions": [
     "DOLNOŚLĄSKIE",
     "KUJAWSKO-POMORSKIE",
@@ -29,7 +29,7 @@
     "RSV"
   ],
   "first_week": "2024-01-01",
-  "last_week": "2026-11-16",
+  "last_week": "2026-11-23",
   "missing_weeks": {
     "RSV/DOLNOŚLĄSKIE": 4,
     "RSV/KUJAWSKO-POMORSKIE": 8,
