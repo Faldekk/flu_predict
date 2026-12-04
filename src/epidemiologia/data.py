@@ -17,6 +17,22 @@ SOURCE = "https://ezdrowie.gov.pl/pobierz/14553"
 SOURCE_PAGE = "https://ezdrowie.gov.pl/portal/home/badania-i-dane/raport-o-chorobach-zakaznych"
 DISEASES = ("Grypa", "COVID-19", "RSV")
 
+REGIONS = (
+    "DOLNOŚLĄSKIE", "KUJAWSKO-POMORSKIE", "LUBELSKIE", "LUBUSKIE",
+    "ŁÓDZKIE", "MAŁOPOLSKIE", "MAZOWIECKIE", "OPOLSKIE", "PODKARPACKIE",
+    "PODLASKIE", "POMORSKIE", "ŚLĄSKIE", "ŚWIĘTOKRZYSKIE",
+    "WARMIŃSKO-MAZURSKIE", "WIELKOPOLSKIE", "ZACHODNIOPOMORSKIE",
+)
+
+
+def require_complete_panel(data: pd.DataFrame) -> None:
+    """Nie pozwala uznać niepełnego wejścia za kompletne 48 szeregów."""
+    expected = {(d, r) for d in DISEASES for r in REGIONS}
+    actual = set(data[["disease", "region"]].itertuples(index=False, name=None))
+    if actual != expected:
+        raise ValueError(f"Niepełny panel. Brak: {sorted(expected - actual)}; nadmiar: {sorted(actual - expected)}")
+
+
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 OUTPUT = ROOT / "reports"

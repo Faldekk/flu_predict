@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from .data import DISEASES, OUTPUT, PROCESSED_FILE, atomic_write, download, load
+from .data import REGIONS, require_complete_panel, DISEASES, OUTPUT, PROCESSED_FILE, atomic_write, download, load
 from .features import HORIZONS, build_samples
 from .models import EpidemicModel
 
@@ -96,6 +96,7 @@ def prediction_intervals(
 
 def forecast(as_of: str | None = None, region: str | None = None) -> pd.DataFrame:
     data = prepare_data(as_of)
+    require_complete_panel(data)
     if region and region.upper() not in set(data["region"]):
         raise ValueError(f"Nieznane województwo {region}.")
 
@@ -111,7 +112,7 @@ def forecast(as_of: str | None = None, region: str | None = None) -> pd.DataFram
     future = build_samples(data, include_future=True)
     future = future[future["origin"] == latest_observation].copy()
 
-    expected_rows = len(DISEASES) * data["region"].nunique() * len(HORIZONS)
+    expected_rows = len(DISEASES) * len(REGIONS) * len(HORIZONS)
     if len(future) != expected_rows:
         raise ValueError("Brak aktualnych wejść dla części regionów. Sprawdź manifest danych.")
 
