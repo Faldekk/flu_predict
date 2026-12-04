@@ -1,0 +1,42 @@
+{
+  "disease": "COVID-19",
+  "assumptions": {
+    "latent_days": 2,
+    "infectious_days": 6,
+    "immunity_days": 180,
+    "susceptible": 0.6,
+    "reporting": 0.15,
+    "amplitude": 0.1,
+    "peak_day": 15,
+    "beta_trend": 0
+  },
+  "sensitivity": {
+    "susceptible": [
+      0.3,
+      0.6,
+      0.85
+    ],
+    "reporting": [
+      0.05,
+      0.15,
+      0.4
+    ],
+    "immunity_days": [
+      90,
+      180,
+      365,
+      730
+    ],
+    "amplitude": [
+      0,
+      0.15,
+      0.3
+    ]
+  },
+  "note": "Robocze scenariusze, nie estymaty kliniczne. Latencja nie jest okresem inkubacji. Odpornosc i wykrywalnosc nie sa identyfikowalne z samej zapadalnosci.",
+  "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/23184969/",
+    "https://www.cdc.gov/rsv/causes/",
+    "https://www.cdc.gov/covid/hcp/clinical-care/covid19-presentation.html"
+  ]
+}
