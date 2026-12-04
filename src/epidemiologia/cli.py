@@ -50,6 +50,8 @@ def create_parser() -> argparse.ArgumentParser:
     analysis.add_argument("--disease", choices=["Grypa", "COVID-19", "RSV"], default="Grypa")
     analysis.add_argument("--region", default="ŁÓDZKIE")
     analysis.add_argument("--output", type=Path)
+    prospective = commands.add_parser("evaluate-prospective", help="Oceń zamrożone prognozy na nowych obserwacjach.")
+    prospective.add_argument("--output", type=Path)
     return parser
 
 
@@ -74,15 +76,18 @@ def main() -> None:
                 raise ValueError(f"Nieznane modele: {sorted(set(names) - set(MODEL_NAMES))}")
             benchmark(prepare_data(arguments.as_of), names, arguments.folds, arguments.step,
                       arguments.output, arguments.sliding_weeks)
+        elif arguments.command == "evaluate-prospective":
+            from .experiments import evaluate_prospective
+            evaluate_prospective(prepare_data(), arguments.output)
         elif arguments.command == "diagnose":
             from .validation.overfitting import diagnose
             diagnose(prepare_data(), arguments.output, arguments.folds)
         elif arguments.command == "sensitivity":
             from .sensitivity import sensitivity
             sensitivity(prepare_data(), arguments.model, arguments.disease, arguments.region.upper(), arguments.output)
-        elif getattr(arguments, "model", None) or getattr(arguments, "disease", None):
+        elif getattr(arguments, "model", None) or getattr(arguments, "disease", None) or getattr(arguments, "output", None):
             from .experiments import forecast_v2
-            forecast_v2(prepare_data(arguments.as_of), arguments.model or "hgb", arguments.disease, arguments.output)
+            forecast_v2(prepare_data(arguments.as_of), arguments.model or "hgb", arguments.disease, arguments.output, region=arguments.region)
         else:
             forecast(
                 as_of=getattr(arguments, "as_of", None),

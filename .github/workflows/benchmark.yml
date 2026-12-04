@@ -1,0 +1,35 @@
+name: Manual epidemiology benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Comma-separated models or all
+        default: persistence,seasonal,ridge,hgb
+        required: true
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      MODELS: ${{ inputs.models }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip install --no-deps .
+      - run: python -m pip check
+      - run: python main.py download
+      - run: python main.py benchmark --models "$MODELS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark
+          path: reports/v2/

@@ -77,6 +77,10 @@ def benchmark(data: pd.DataFrame, names: list[str], folds: int = 4, step: int = 
     output = Path(output or OUTPUT / "v2")
     output.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
+    configuration = {"models": names, "folds": folds, "step": step, "sliding_weeks": sliding_weeks,
+                     "min_train_weeks": min_train_weeks,
+                     "parameters": {n: create_model(n).configuration() for n in names}}
+    metadata = experiment_metadata(data, configuration)
     def checkpoint(predictions, diagnostics, losses):
         for name, frame in (("checkpoint_predictions.csv", predictions),
                             ("checkpoint_diagnostics.csv", diagnostics)):
@@ -113,10 +117,8 @@ def benchmark(data: pd.DataFrame, names: list[str], folds: int = 4, step: int = 
     else:
         write_json(output / "model_selection.json", {"schema_version": 2, "choices": [],
                     "reason": "No common observations or persistence baseline unavailable."})
-    configuration = {"models": names, "folds": folds, "step": step, "sliding_weeks": sliding_weeks,
-                     "min_train_weeks": min_train_weeks,
-                     "parameters": {n: create_model(n).configuration() for n in names}}
-    metadata = experiment_metadata(data, configuration)
+    metadata["finished_utc"] = datetime.now(timezone.utc).isoformat()
+    metadata["source_changed_during_run"] = metadata["source_sha256"] != experiment_metadata(data, {})["source_sha256"]
     metadata["elapsed_seconds"] = time.perf_counter() - started
     metadata["common_rows_per_model"] = len(shared) // len(active) if active else 0
     write_json(output / "experiment_metadata.json", metadata)
@@ -175,8 +177,10 @@ def plot_benchmark(predictions, shared, summary, losses, output):
 
 
 def forecast_v2(data: pd.DataFrame, model_name: str = "auto", disease: str | None = None,
-                output: Path | None = None, selection_path: Path | None = None) -> pd.DataFrame:
+                output: Path | None = None, selection_path: Path | None = None, region: str | None = None) -> pd.DataFrame:
     require_complete_panel(data)
+    if region and region.upper() not in REGIONS:
+        raise ValueError(f"Nieznane województwo: {region}")
     output = Path(output or OUTPUT / "v2")
     origin = data.date.max()
     selected_data = data[data.disease == disease].copy() if disease else data
@@ -236,6 +240,40 @@ def forecast_v2(data: pd.DataFrame, model_name: str = "auto", disease: str | Non
     if not snapshot.exists():
         atomic_write(snapshot, result.to_csv(index=False).encode("utf-8"))
         write_json(snapshot.with_suffix(".json"), experiment_metadata(selected_data, {"model": model_name, "forecast_sha256": digest}))
-    print(result[result.horizon == 1].to_string(index=False, float_format=lambda x: f"{x:.3f}"))
+    displayed = result[result.region == region.upper()] if region else result[result.horizon == 1]
+    print(displayed.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     print(f"Zapisano {len(result)} prognozy; brak przedziału oznacza niewystarczającą kalibrację OOS.")
+    return result
+
+
+
+def evaluate_prospective(data: pd.DataFrame, output: Path | None = None) -> pd.DataFrame:
+    """Ocenia tylko cele rozpoczynające się po rzeczywistej dacie zapisania prognozy."""
+    output = Path(output or OUTPUT / "v2")
+    rows = []
+    for path in sorted((output / "prospective").glob("*.csv")):
+        metadata = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+        expected = metadata["configuration"]["forecast_sha256"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Naruszona integralność prognozy {path.name}.")
+        issued = pd.Timestamp(metadata["created_utc"]).tz_convert("UTC").tz_localize(None).normalize()
+        forecast = pd.read_csv(path, parse_dates=["origin", "target_date"])
+        forecast = forecast[forecast.target_date > issued]
+        if forecast.empty:
+            continue
+        actual = data.rename(columns={"date": "target_date", "incidence": "target"})
+        merged = forecast.merge(actual[["disease", "region", "target_date", "target"]],
+                                on=["disease", "region", "target_date"], how="inner", validate="many_to_one")
+        merged["issued_utc"] = metadata["created_utc"]
+        merged["forecast_file"] = path.name
+        rows.append(merged)
+    if not rows or all(row.empty for row in rows):
+        result = pd.DataFrame(columns=["model", "disease", "samples", "MAE"])
+        print("Brak nowych obserwacji kwalifikujących się do oceny prospektywnej.")
+    else:
+        details = pd.concat(rows, ignore_index=True)
+        result = summarize(details, ["model", "disease", "horizon"])
+        atomic_write(output / "prospective_predictions.csv", details.to_csv(index=False).encode("utf-8"))
+        print(result.round(4).to_string(index=False))
+    atomic_write(output / "prospective_metrics.csv", result.to_csv(index=False).encode("utf-8"))
     return result

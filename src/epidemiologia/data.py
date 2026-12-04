@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import os
 import tempfile
 import time
 from urllib.request import Request, urlopen
@@ -33,7 +34,8 @@ def require_complete_panel(data: pd.DataFrame) -> None:
         raise ValueError(f"Niepełny panel. Brak: {sorted(expected - actual)}; nadmiar: {sorted(actual - expected)}")
 
 
-ROOT = Path(__file__).resolve().parents[2]
+_SOURCE_ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get("EPIDEMIOLOGY_HOME", str(_SOURCE_ROOT if (_SOURCE_ROOT / "pyproject.toml").exists() else Path.cwd()))).resolve()
 DATA = ROOT / "data"
 OUTPUT = ROOT / "reports"
 PROCESSED_FILE = DATA / "processed" / "weekly.csv"
