@@ -128,3 +128,5 @@ python -m ruff format --check src tests main.py
 Prettier formatuje HTML/CSS/JavaScript dashboardu, Markdown, JSON i workflow YAML. Kod Pythona formatuje Ruff. Wygenerowane dane, raporty i archiwum są wyłączone z formatowania.
 
 Po istotnej rewizji źródła `calibrate` przelicza bank błędów OOS na aktualnym snapshotcie (6 dat co 8 tygodni). Prognoza preferuje ten bank przed starszym benchmarkiem. Metadane zapisują hash danych i konfigurację kalibracji.
+
+[Architektura i budowanie frontendu](docs/frontend.md).

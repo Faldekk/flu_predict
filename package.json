@@ -4,7 +4,7 @@
   },
   "private": true,
   "scripts": {
-    "format": "prettier --write \"src/epidemiologia/web/*.html\" \"docs/*.md\" \"README.md\" \".github/workflows/*.yml\" \"*.json\"",
-    "format:check": "prettier --check \"src/epidemiologia/web/*.html\" \"docs/*.md\" \"README.md\" \".github/workflows/*.yml\" \"*.json\""
+    "format": "prettier --write \"src/epidemiologia/web/*.{html,js}\" \"docs/*.md\" \"README.md\" \".github/workflows/*.yml\" \"*.json\"",
+    "format:check": "prettier --check \"src/epidemiologia/web/*.{html,js}\" \"docs/*.md\" \"README.md\" \".github/workflows/*.yml\" \"*.json\""
   }
 }
