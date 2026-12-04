@@ -22,17 +22,18 @@ MODEL_PARAMETERS = {
 class EpidemicModel(ForecastModel):
     """Uczy względnej zmiany poziomu zachorowań w skali logarytmicznej."""
 
-    def __init__(self, **parameters):
+    def __init__(self, drop_features=None, **parameters):
+        self.drop_features = drop_features or []
         self.parameters = {**MODEL_PARAMETERS, **parameters}
 
     def configuration(self):
-        return {"model": "hgb", "parameters": self.parameters}
+        return {"model": "hgb", "parameters": self.parameters, "drop_features": self.drop_features}
 
     def fit(self, samples: pd.DataFrame, history: pd.DataFrame | None = None) -> "EpidemicModel":
         if samples.empty:
             raise ValueError("Brak danych treningowych.")
 
-        features = feature_matrix(samples)
+        features = feature_matrix(samples).drop(columns=self.drop_features, errors="ignore")
         self.feature_columns = features.columns
         self.estimator = HistGradientBoostingRegressor(**self.parameters)
 
@@ -68,3 +69,17 @@ class LightGBMModel(EpidemicModel):
 
     def configuration(self):
         return {"model": "lightgbm", "n_estimators": 100, "num_leaves": 15, "seed": 2026}
+
+
+class SeparateDiseaseModel(ForecastModel):
+    """Diagnostyczne porównanie wspólnego HGB z oddzielnymi modelami chorób."""
+    def fit(self, samples, history=None):
+        self.models = {d: EpidemicModel().fit(g) for d, g in samples.groupby("disease")}
+        return self
+
+    def predict(self, samples):
+        result = np.full(len(samples), np.nan)
+        for disease, positions in samples.groupby("disease").indices.items():
+            if disease in self.models:
+                result[positions] = self.models[disease].predict(samples.iloc[positions])
+        return result

@@ -176,4 +176,15 @@ def load() -> pd.DataFrame:
     data = pd.read_csv(PROCESSED_FILE, parse_dates=["date"])
     if set(data["disease"]) != set(DISEASES):
         raise ValueError("Niekompletny zbiór chorób. Uruchom download.")
-    return data
+    if data.duplicated(["disease", "region", "date"]).any():
+        raise ValueError("Duplikaty choroba/region/tydzień w danych przetworzonych.")
+    if not set(data.region).issubset(REGIONS):
+        raise ValueError("Nieznane województwo w danych.")
+    data["incidence"] = pd.to_numeric(data.incidence, errors="raise")
+    if not np.isfinite(data.incidence).all() or (data.incidence < 0).any():
+        raise ValueError("Niepoprawna zapadalność w danych.")
+    if data.date.isna().any() or not data.date.dt.dayofweek.eq(0).all():
+        raise ValueError("Daty tygodni muszą oznaczać poniedziałek ISO.")
+    if not data["unit"].eq("reported_cases_per_100k").all():
+        raise ValueError("Niepoprawne jednostki zapadalności.")
+    return data.sort_values(["disease", "region", "date"]).reset_index(drop=True)
