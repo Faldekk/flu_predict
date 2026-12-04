@@ -1,0 +1,255 @@
+{
+  "created_utc": "2026-12-04T07:36:49.681344+00:00",
+  "seed": 2026,
+  "configuration": {
+    "models": {
+      "persistence": {
+        "model": "persistence"
+      },
+      "seasonal": {
+        "model": "seasonal"
+      },
+      "ridge": {
+        "model": "ridge",
+        "alpha": 100.0
+      },
+      "sarima": {
+        "model": "sarima",
+        "order": [
+          0,
+          1,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          1,
+          0,
+          52
+        ],
+        "window": 156
+      },
+      "hgb": {
+        "model": "hgb",
+        "parameters": {
+          "max_iter": 100,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 40,
+          "l2_regularization": 10,
+          "learning_rate": 0.05,
+          "early_stopping": false,
+          "random_state": 2026
+        },
+        "drop_features": []
+      },
+      "lightgbm": {
+        "model": "lightgbm",
+        "n_estimators": 100,
+        "num_leaves": 15,
+        "seed": 2026
+      },
+      "sir": {
+        "model": "sir",
+        "window": 16,
+        "max_nfev": 35,
+        "overrides": {},
+        "estimated": [
+          "beta",
+          "initial_infected"
+        ],
+        "fixed_assumptions": {
+          "Grypa": {
+            "latent_days": 2,
+            "infectious_days": 5,
+            "immunity_days": 365,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.3,
+            "peak_day": 15,
+            "beta_trend": 0
+          },
+          "COVID-19": {
+            "latent_days": 2,
+            "infectious_days": 6,
+            "immunity_days": 180,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.1,
+            "peak_day": 15,
+            "beta_trend": 0
+          },
+          "RSV": {
+            "latent_days": 3,
+            "infectious_days": 6,
+            "immunity_days": 180,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.3,
+            "peak_day": 30,
+            "beta_trend": 0
+          }
+        }
+      },
+      "seir": {
+        "model": "seir",
+        "window": 16,
+        "max_nfev": 35,
+        "overrides": {},
+        "estimated": [
+          "beta",
+          "initial_infected"
+        ],
+        "fixed_assumptions": {
+          "Grypa": {
+            "latent_days": 2,
+            "infectious_days": 5,
+            "immunity_days": 365,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.3,
+            "peak_day": 15,
+            "beta_trend": 0
+          },
+          "COVID-19": {
+            "latent_days": 2,
+            "infectious_days": 6,
+            "immunity_days": 180,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.1,
+            "peak_day": 15,
+            "beta_trend": 0
+          },
+          "RSV": {
+            "latent_days": 3,
+            "infectious_days": 6,
+            "immunity_days": 180,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.3,
+            "peak_day": 30,
+            "beta_trend": 0
+          }
+        }
+      },
+      "sirs": {
+        "model": "sirs",
+        "window": 16,
+        "max_nfev": 35,
+        "overrides": {},
+        "estimated": [
+          "beta",
+          "initial_infected"
+        ],
+        "fixed_assumptions": {
+          "Grypa": {
+            "latent_days": 2,
+            "infectious_days": 5,
+            "immunity_days": 365,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.3,
+            "peak_day": 15,
+            "beta_trend": 0
+          },
+          "COVID-19": {
+            "latent_days": 2,
+            "infectious_days": 6,
+            "immunity_days": 180,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.1,
+            "peak_day": 15,
+            "beta_trend": 0
+          },
+          "RSV": {
+            "latent_days": 3,
+            "infectious_days": 6,
+            "immunity_days": 180,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.3,
+            "peak_day": 30,
+            "beta_trend": 0
+          }
+        }
+      },
+      "seirs": {
+        "model": "seirs",
+        "window": 16,
+        "max_nfev": 35,
+        "overrides": {},
+        "estimated": [
+          "beta",
+          "initial_infected"
+        ],
+        "fixed_assumptions": {
+          "Grypa": {
+            "latent_days": 2,
+            "infectious_days": 5,
+            "immunity_days": 365,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.3,
+            "peak_day": 15,
+            "beta_trend": 0
+          },
+          "COVID-19": {
+            "latent_days": 2,
+            "infectious_days": 6,
+            "immunity_days": 180,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.1,
+            "peak_day": 15,
+            "beta_trend": 0
+          },
+          "RSV": {
+            "latent_days": 3,
+            "infectious_days": 6,
+            "immunity_days": 180,
+            "susceptible": 0.6,
+            "reporting": 0.15,
+            "amplitude": 0.3,
+            "peak_day": 30,
+            "beta_trend": 0
+          }
+        }
+      },
+      "hybrid_ridge": {
+        "model": "hybrid_ridge",
+        "inner_folds": 3,
+        "residuals": "purged expanding-window OOS",
+        "seed": 2026
+      },
+      "hybrid_hgb": {
+        "model": "hybrid_hgb",
+        "inner_folds": 3,
+        "residuals": "purged expanding-window OOS",
+        "seed": 2026
+      }
+    },
+    "folds": 4,
+    "step": 13,
+    "min_train_weeks": 52,
+    "selection_improvement": 0.05,
+    "prospective_rule": "target week starts strictly after actual forecast creation; verify snapshot hash"
+  },
+  "commit_sha": "37ec2de26df135132668b4a64f314d09d720e39b",
+  "working_tree_modified": true,
+  "data_sha256": "3597ca79ceeefdd3e59f165079070ba23ac4a5dc8afe1c2d78905e111480f306",
+  "rows": 7129,
+  "first_observation": "2024-01-01",
+  "training_cutoff": "2026-11-16",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "statsmodels": "0.15.0",
+    "lightgbm": "4.7.0"
+  },
+  "source_sha256": "f217260d86406441e54bfeaf8854e16dd2ffa8e99ec6b58e8a5d29e8324890aa",
+  "evaluation_status": "development; 2026 previously used in model selection",
+  "vintage_warning": "Current retrospective snapshot, not historical publication vintages.",
+  "status": "frozen development protocol; independent validation requires newly published observations"
+}

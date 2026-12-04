@@ -1,65 +1,94 @@
-# Regionalny model epidemiologiczny
+# Regional Epidemiological Forecasting Framework
 
-Jeden model HistGradientBoostingRegressor prognozuje tygodniową zgłoszoną zachorowalność na 100 tys. mieszkańców. Obejmuje grypę, COVID-19 i RSV, 16 województw oraz horyzonty od 1 do 8 tygodni.
+Prognozowanie zgłoszonej tygodniowej zapadalności na grypę, COVID-19 i RSV dla 16 województw, na 1–8 tygodni. Wersja 2 dodaje wspólny interfejs modeli, równania epidemiologiczne i walidację kroczącą. Dotychczasowy HGB i polecenia pierwszej wersji pozostają dostępne. Rozwój v2 odbywa się na `feature/epidemiology-v2`.
+
+## Instalacja
+
+Python **3.12–3.14**. Zestaw wersji w `requirements.lock` pochodzi ze środowiska lokalnego; zgodność pozostałych wersji i systemów jest sprawdzana przez macierz CI.
+
+```powershell
+python -m venv .venv
+.venv/Scripts/Activate.ps1
+python -m pip install -r requirements.lock
+python -m pip install --no-deps .
+python -m pip check
+```
+
+Na Linux/macOS aktywacja: `source .venv/bin/activate`. LightGBM i coverage znajdują się w locku. Lżejsza instalacja bez tych dodatków: `python -m pip install .`; dodatki osobno: `python -m pip install ".[boost,test]"`.
 
 ## Uruchomienie
 
-Zainstaluj zależności w wybranym środowisku Pythona:
+```powershell
+python main.py download
+python main.py benchmark --models persistence,seasonal,ridge,hgb
+python main.py benchmark --models all
+python main.py benchmark --models sir,sirs,seirs
+python main.py diagnose --overfitting
+python main.py sensitivity --model seirs --disease RSV
+python main.py forecast --model seirs --disease RSV
+python main.py forecast --model auto
+python main.py evaluate-prospective
+```
 
-    python -m pip install -r requirements.txt
-    python main.py
+Benchmark domyślnie używa 4 okien co 13 tygodni. Można zmienić `--folds`, `--step`, `--sliding-weeks`, `--as-of` i `--output`. `all` obejmuje także kosztowną zagnieżdżoną walidację hybryd. Podstawowe testy CI nie pobierają danych i nie wykonują pełnego benchmarku. Osobny workflow benchmarku uruchamia się ręcznie.
 
-Plik main.py można też uruchomić bezpośrednio z edytora. Przy pierwszym uruchomieniu program automatycznie pobiera brakujące dane. Ścieżki są wyznaczane względem projektu.
+Dostępne modele: `persistence`, `seasonal`, `ridge`, `sarima`, `hgb`, `lightgbm`, `sir`, `seir`, `sirs`, `seirs`, `hybrid_ridge`, `hybrid_hgb`. `auto` wybiera model dla choroby i horyzontu z wcześniejszego benchmarku obejmującego persistence. Odrzuca wybór korzystający z przyszłych celów.
 
-Wybrane komendy:
+Stare polecenia nadal działają:
 
-    python main.py forecast --region "MAZOWIECKIE"
-    python main.py forecast --as-of 2026-10-26
-    python main.py download
-    python main.py backtest
-    python -m unittest discover -s tests -v
+```powershell
+python main.py
+python main.py forecast --region MAZOWIECKIE
+python main.py forecast --as-of 2026-10-26
+python main.py backtest
+python main.py ingest dane.xlsx
+```
 
-Bez argumentów program generuje prognozy dla wszystkich województw. W terminalu pokazuje pierwszy prognozowany tydzień. Parametr --region wyświetla wszystkie osiem tygodni dla wybranego województwa.
+Bez `--model` używany jest zachowany pipeline HGB v1. Parametr `--disease` uruchamia v2. Po instalacji można używać także `epidemiologia` lub `python -m epidemiologia`.
 
-Po instalacji pakietu można korzystać także z komendy epidemiologia:
+## Architektura
 
-    python -m pip install -e .
-    epidemiologia forecast
+```text
+src/epidemiologia/
+  data.py                pobieranie, jednostki, walidacja i manifest
+  features.py            cechy wyłącznie z dostępnej historii
+  models/                baseline, Ridge/SARIMA, ML, SIR/SEIR/SIRS/SEIRS, hybryda
+  configs/               scenariusze biologiczne YAML
+  validation/            walk-forward, metryki, kalibracja, selekcja, diagnostyka
+  experiments.py         benchmark i prognozy v2
+  sensitivity.py         wrażliwość założeń i przebieg S/E/I/R
+  pipeline.py            zachowany pipeline v1
+  cli.py                 polecenia
+```
 
-## Układ projektu
+Uruchomienie ze źródeł zapisuje dane w projekcie. Instalowany pakiet używa bieżącego katalogu; `EPIDEMIOLOGY_HOME` pozwala jawnie wskazać katalog danych i raportów.
 
-    main.py                 uruchamianie programu
-    src/epidemiologia/      dane, cechy, model i trening
-    tests/                  testy chronologii i uruchamiania
-    data/raw/               oryginalne arkusze źródłowe
-    data/processed/         dane przygotowane do modelowania
-    data/manifest.json      źródło, data pobrania i suma kontrolna
-    reports/                prognozy, benchmark i raport XLSX
-    docs/                   opis modelu i oceny
-    archive/contest/         materiały z dawnego konkursu
+`tests/` zawiera testy jednostkowe oraz pełny syntetyczny panel 3×16×8. Dane rzeczywiste są pobierane z [Centrum e-Zdrowia](https://ezdrowie.gov.pl/portal/home/badania-i-dane/raport-o-chorobach-zakaznych) i pomijane przez Git. Niepowodzenie pobrania nie blokuje testów offline.
 
-## Wyniki pierwszej wersji
+## Raporty
 
-| Choroba | MAE modelu | MAE ostatniej wartości |
-|---|---:|---:|
-| Grypa | 18,37 | 40,83 |
-| COVID-19 | 3,82 | 2,72 |
-| RSV | 1,99 | 5,53 |
+V2 zapisuje wyniki w `reports/v2/`: `benchmark.csv`, `benchmark_predictions.csv`, `benchmark_horizons.csv`, `benchmark_regions.csv`, `benchmark_windows.csv`, `overfitting_report.csv`, `calibration_report.csv`, `peak_errors.csv`, `model_diagnostics.csv`, `model_selection.json` i `experiment_metadata.json`.
 
-Wybór konfiguracji korzystał z wyników 2026, dlatego jest to ocena rozwojowa. COVID-19 pozostaje słabszym punktem modelu. Przedziały nominalne 90% wymagają dalszej kalibracji.
+`evaluate-prospective` sprawdza hash zapisanych prognoz i ocenia wyłącznie tygodnie rozpoczynające się po faktycznej dacie ich zapisania, gdy pojawią się nowe obserwacje.
 
-## Dane i raporty
+Prognoza: `forecast.csv`, `peaks.csv`, `forecast_metadata.json` oraz kopia z hashem w `prospective/`. Analiza wrażliwości: `sensitivity_analysis.csv`, `compartments.csv`. Generowane wykresy pokazują porównania modeli, błędy według horyzontu, prognozy z przedziałami, błędy maksimum okna, krzywe uczenia i dynamikę przedziałów. Starsze raporty CSV i lokalny raport XLSX pozostają w `reports/`; XLSX nie jest automatycznie aktualizowany przez v2.
 
-Źródłem obserwacji jest [Centrum e-Zdrowia](https://ezdrowie.gov.pl/portal/home/badania-i-dane/raport-o-chorobach-zakaznych). Zapisany zrzut obejmuje okres od 2024-W01 do 2026-W47.
+Brak przedziału oznacza niewystarczającą liczbę wcześniejszych błędów OOS. Nieudana kalibracja modelu mechanistycznego jest raportowana, bez ukrytej zamiany na inną prognozę. Oczekiwana pełna prognoza zawiera **384 wiersze**.
 
-Po uruchomieniu prognozy i benchmarku wyniki trafiają do katalogu reports:
+## Interpretacja wyników
 
-- reports/forecast.csv zawiera prognozy wszystkich chorób i województw.
-- reports/peaks.csv wskazuje maksimum prognozy w najbliższych ośmiu tygodniach.
-- reports/backtest.csv zawiera porównanie modelu z prostymi bazami.
+Dane 2026 były używane do wcześniejszego wyboru modeli, dlatego aktualne porównania są **oceną rozwojową**, nie niezależnym testem końcowym. Początkowe wyniki HGB v1: MAE Grypa 18,37, COVID-19 3,82, RSV 1,99; dotyczą innej procedury niż benchmark v2 i nie należy ich bezpośrednio porównywać.
 
-Lokalnie przygotowany raport Prognozy_epidemiologiczne.xlsx zawiera również wykresy dla Łódzkiego. Bieżący program eksportuje wyniki do CSV.
+Modele przedziałowe operują na frakcjach populacji, a obserwację stanowi tygodniowy napływ nowych zakażeń pomnożony przez wykrywalność. Parametry odporności i wykrywalności są scenariuszami; nie można ich zidentyfikować z samych zgłoszeń. Przedziały empiryczne nie mają gwarancji pokrycia przy zmianach raportowania i zależności czasowej. Szczyt oznacza maksimum ośmiotygodniowego okna.
 
-Pobrane dane, wygenerowane raporty i lokalne archiwum są pomijane przez Git. Katalogi danych i raportów powstają automatycznie podczas działania programu.
+[Metodologia, literatura i ograniczenia](docs/methodology-v2.md) · [Plan zmian](docs/implementation-v2.md) · [Przebieg wdrożenia i wyniki](docs/progress-v2.md)
 
-[Opis cech, walidacji i ograniczeń](docs/model.md)
+## Testy
+
+```powershell
+python -m unittest discover -s tests -v
+python -m coverage run --source=src/epidemiologia -m unittest discover -s tests -v
+python -m coverage report
+```
+
+GitHub Actions sprawdza instalację, CLI, `pip check` i testy na Pythonie 3.12/3.13/3.14, Windows i Linux. Raport coverage jest artefaktem workflow. Uruchomienie macierzy zdalnej wymaga wypchnięcia brancha. Dashboard pozostaje kolejnym etapem po ocenie jakości modeli.
