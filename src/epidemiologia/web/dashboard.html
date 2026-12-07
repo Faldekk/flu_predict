@@ -933,11 +933,137 @@
           transition: none;
         }
       }
+
+      body[data-page='models'] .trends-layout,
+      body[data-page='uncertainty'] .trends-layout {
+        display: none;
+      }
+      body[data-page='models'] #uncertainty,
+      body[data-page='uncertainty'] #models,
+      body[data-page='trends'] #models,
+      body[data-page='trends'] #uncertainty {
+        display: none;
+      }
+      body[data-page='models'] #models,
+      body[data-page='uncertainty'] #uncertainty {
+        grid-column: 1/-1;
+        min-height: 540px;
+      }
+      body[data-page='models'] table,
+      body[data-page='uncertainty'] table {
+        font-size: 13px;
+      }
+      body[data-page='models'] td,
+      body[data-page='uncertainty'] td {
+        padding: 18px;
+      }
+      body[data-page='models'] .model-name {
+        font-size: 13px;
+      }
+
+      .trends-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .chart-shell {
+        padding: 12px 24px 0;
+      }
+      #chart {
+        width: 100%;
+        height: auto;
+        min-height: 360px;
+      }
+      .forecast-panel {
+        min-height: auto;
+      }
+      @media (max-width: 760px) {
+        #chart {
+          min-height: 240px;
+        }
+        .chart-shell {
+          padding: 8px;
+        }
+      }
+
+      .trend-range {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 24px 16px;
+        flex-wrap: wrap;
+      }
+      .trend-range-label {
+        color: #738097;
+        font-size: 12px;
+      }
+      .trend-range-options {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        background: #f0f3f9;
+        border: 1px solid #e6ebf4;
+        border-radius: 12px;
+      }
+      .trend-range-options button {
+        border: 0;
+        background: transparent;
+        color: #738097;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          box-shadow 0.15s;
+      }
+      .trend-range-options button:hover {
+        color: #4263eb;
+        background: #e8edff;
+      }
+      .trend-range-options button[aria-pressed='true'] {
+        background: #fff;
+        color: #4263eb;
+        box-shadow: 0 2px 6px #18274012;
+        font-weight: 600;
+      }
+      .trend-range-options button:focus-visible {
+        outline: 2px solid #4263eb;
+        outline-offset: 2px;
+      }
+      @media (max-width: 440px) {
+        .trend-range {
+          padding: 4px 16px 12px;
+        }
+        .trend-range-options button {
+          padding: 8px 10px;
+        }
+      }
+      #weighted-analysis {
+        display: none;
+      }
+      body[data-page='models'] #weighted-analysis {
+        display: block;
+      }
+      #weighted-ranking input {
+        width: 75px;
+        border: 1px solid #dfe5f1;
+        border-radius: 8px;
+        padding: 8px;
+        font: inherit;
+        color: #182740;
+      }
+      #weighted-analysis p {
+        font-size: 13px;
+        color: #62718a;
+        line-height: 1.6;
+      }
     </style>
   </head>
-  <body>
+  <body data-page="__PAGE__">
     <aside id="sidebar" class="sidebar" aria-label="Nawigacja główna">
-      <a class="brand" href="#overview" aria-label="EpiView — przegląd">
+      <a class="brand" href="dashboard.html" aria-label="EpiView — przegląd">
         <span class="brand-icon"
           ><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path
@@ -954,7 +1080,7 @@
       </a>
       <p class="nav-label">Obserwatorium</p>
       <nav aria-label="Sekcje dashboardu">
-        <a class="nav-link active" href="#overview" aria-current="page"
+        <a class="nav-link active" href="dashboard.html" aria-current="page"
           ><svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -968,7 +1094,7 @@
             <rect x="14" y="14" width="7" height="7" rx="1.5" /></svg
           >Przegląd<span class="nav-arrow">›</span></a
         >
-        <a class="nav-link" href="#trends"
+        <a class="nav-link" href="forecasts.html"
           ><svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -981,7 +1107,7 @@
             <path d="M3 3v18h18M6 15l4-5 4 3 6-7" /></svg
           >Trendy i prognozy</a
         >
-        <a class="nav-link" href="#models"
+        <a class="nav-link" href="models.html"
           ><svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -994,7 +1120,7 @@
             <path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></svg
           >Porównanie modeli</a
         >
-        <a class="nav-link" href="#uncertainty"
+        <a class="nav-link" href="uncertainty.html"
           ><svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -1008,6 +1134,8 @@
             <path d="m8 12 3 3 5-6" /></svg
           >Niepewność</a
         >
+        <a class="nav-link" href="explanations.html">Jak działają modele</a>
+        <a class="nav-link" href="history.html">Test historyczny</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="research-box">
@@ -1075,6 +1203,35 @@
         </div>
       </header>
       <main>
+        <section id="weighted-analysis" class="panel" style="padding: 24px; margin-bottom: 24px">
+          <h2>Ważona ocena modeli</h2>
+          <p>
+            Wagi początkowe: MAE 0,5 · RMSE 0,3 · |bias| 0,2. Możesz zmienić je dla każdego modelu.
+          </p>
+          <p>
+            Każdy składnik dzielimy przez jego maksimum w widocznym zbiorze modeli. Wynik to suma
+            ważona podzielona przez sumę wag. Mniej = lepiej. Zerowa suma wag oznacza brak oceny.
+          </p>
+          <p>
+            <strong>Ranking jest porównywalny przy jednakowych wagach.</strong> Różne wagi opisują
+            różne scenariusze, nie dowodzą przewagi modelu. Metryki i prognozy pozostają bez zmian.
+          </p>
+          <div style="overflow-x: auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Waga MAE</th>
+                  <th>Waga RMSE</th>
+                  <th>Waga |bias|</th>
+                  <th>Ocena 0–1</th>
+                </tr>
+              </thead>
+              <tbody id="weighted-ranking"></tbody>
+            </table>
+          </div>
+          <a href="explanations.html">Wyjaśnienie modeli i metryk →</a>
+        </section>
         <section id="overview" aria-labelledby="page-title">
           <div class="page-heading">
             <div>
@@ -1214,10 +1371,19 @@
                 ><span class="legend-band" aria-hidden="true"></span>Przedział 90%</span
               >
             </div>
+            <div class="trend-range" role="group" aria-label="Zakres czasu wykresu">
+              <span class="trend-range-label">Zakres historii</span>
+              <div class="trend-range-options">
+                <button type="button" data-weeks="8" aria-pressed="false">8 tyg.</button>
+                <button type="button" data-weeks="26" aria-pressed="true">26 tyg.</button>
+                <button type="button" data-weeks="52" aria-pressed="false">Rok</button>
+                <button type="button" data-weeks="all" aria-pressed="false">Całość</button>
+              </div>
+            </div>
             <div class="chart-shell">
               <svg
                 id="chart"
-                viewBox="0 0 820 330"
+                viewBox="0 0 1100 460"
                 role="img"
                 aria-label="Historia zapadalności i prognozy"
               ></svg>
@@ -1322,9 +1488,9 @@
               </table>
             </div>
             <p class="table-note">
-              Duża aktywność to retrospektywny górny kwintyl choroby i sezonu, używany tylko do
-              oceny. Strategie porównano na wspólnych celach. Wariant zależny od trendu pozostaje
-              eksperymentalny.
+              Duża aktywność to 20% najwyższych odczytów wybranej choroby w danym sezonie, używany
+              tylko do oceny. Strategie porównano na wspólnych celach. Wariant zależny od trendu
+              pozostaje eksperymentalny.
             </p>
           </section>
         </div>

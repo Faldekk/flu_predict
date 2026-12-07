@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Jak działają modele · EpiView</title
+  ><style>
+    body {
+      font: 16px system-ui;
+      background: #f5f7fb;
+      color: #182740;
+      margin: 0;
+    }
+    main {
+      max-width: 950px;
+      margin: auto;
+      padding: 40px 24px;
+    }
+    article {
+      background: white;
+      border: 1px solid #e5eaf2;
+      border-radius: 16px;
+      padding: 24px;
+      margin: 18px 0;
+    }
+    p {
+      line-height: 1.7;
+      color: #526078;
+    }
+    a {
+      color: #4263eb;
+    }
+    h2 {
+      font-size: 21px;
+    }
+  </style>
+  <main>
+    <a href="models.html">← Porównanie modeli</a>
+    <h1>Jak działają modele i ich ocena</h1>
+    <p>
+      Modele przewidują tygodniową liczbę zgłoszonych przypadków na 100 tys. mieszkańców. Horyzont
+      od 1 do 8 tygodni oznacza, jak daleko od ostatniej obserwacji sięga prognoza. Wyniki opisują
+      sytuację w województwie, a nie ryzyko zachorowania konkretnej osoby.
+    </p>
+    <article>
+      <h2>Ostatnia wartość i model sezonowy</h2>
+      <p>
+        Model ostatniej wartości zakłada, że w kolejnych tygodniach zapadalność pozostanie na
+        obecnym poziomie. Model sezonowy korzysta z odczytu sprzed 52 tygodni. Jeśli go brakuje,
+        przyjmuje ostatnią dostępną wartość. Oba stanowią punkt odniesienia dla bardziej złożonych
+        metod.
+      </p>
+    </article>
+    <article>
+      <h2>Ridge</h2>
+      <p>
+        Ridge szuka liniowej zależności między wcześniejszymi odczytami, trendem, sezonowością i
+        regionem a przyszłą zapadalnością. Kara za duże współczynniki ogranicza nadmierne
+        dopasowanie do historii. Model uczy się zmiany poziomu w skali logarytmicznej, która łagodzi
+        wpływ bardzo dużych wartości.
+      </p>
+    </article>
+    <article>
+      <h2>HGB i LightGBM</h2>
+      <p>
+        HGB i LightGBM budują kolejne drzewa decyzyjne, które korygują błędy poprzednich. Dzięki
+        temu potrafią opisywać zależności nieliniowe, np. inną dynamikę wzrostu przy niskiej i
+        wysokiej zapadalności. Ich skuteczność sprawdzamy na późniejszych okresach, których model
+        nie widział w treningu.
+      </p>
+    </article>
+    <article>
+      <h2>SARIMA</h2>
+      <p>
+        SARIMA opisuje zmiany szeregu w czasie i powtarzalność sezonową co 52 tygodnie. Potrzebuje
+        odpowiednio długiej historii. Jeśli dopasowanie się nie powiedzie, raport pokazuje brak
+        prognozy zamiast zastępować ją wynikiem innego modelu.
+      </p>
+    </article>
+    <article>
+      <h2>SIR, SEIR, SIRS i SEIRS</h2>
+      <p>
+        Modele przedziałowe opisują przepływ osób między grupami: podatnymi (S), zakażonymi w
+        okresie utajenia (E), zakaźnymi (I) i odpornymi (R). SEIR dodaje okres utajenia, a SIRS i
+        SEIRS dopuszczają utratę odporności. Z danymi porównujemy tygodniowy napływ nowych zakażeń
+        po uwzględnieniu wykrywalności. Czas odporności i wykrywalność są założeniami scenariusza, a
+        nie pewnymi pomiarami.
+      </p>
+    </article>
+    <article>
+      <h2>Hybrydy i Auto</h2>
+      <p>
+        Hybryda łączy prognozę SEIRS z korektą Ridge lub HGB. Korekta uczy się na błędach
+        wcześniejszych prognoz testowych. Auto wybiera model osobno dla choroby i horyzontu na
+        podstawie dostępnych wcześniejszych wyników. Nie uśrednia prognoz wszystkich modeli.
+      </p>
+    </article>
+    <article>
+      <h2>MAE, RMSE i bias</h2>
+      <p>
+        MAE mówi, o ile przypadków na 100 tys. model przeciętnie się myli, niezależnie od kierunku
+        błędu. RMSE mocniej karze duże pomyłki. Bias pokazuje kierunek: dodatni oznacza
+        przeszacowanie, ujemny — niedoszacowanie. Do oceny ważonej trafia wartość bezwzględna biasu,
+        aby karać odchylenia w obu kierunkach.
+      </p>
+    </article>
+    <article>
+      <h2>Wagi i normalizacja</h2>
+      <p>
+        Wagi startowe wynoszą 0,5 dla MAE, 0,3 dla RMSE i 0,2 dla wartości bezwzględnej biasu. To
+        propozycja ustawień analizy, nie wynik strojenia modelu. Każdy składnik dzielimy przez jego
+        największą wartość w widocznym porównaniu, a następnie obliczamy średnią ważoną. Mniejszy
+        wynik oznacza lepszą ocenę według wybranych kryteriów. Porównuj modele przy tych samych
+        filtrach i wagach. Zmiana wag nie zmienia prognoz.
+      </p>
+    </article>
+    <article>
+      <h2>Ograniczenia oceny</h2>
+      <p>
+        Dane z 2026 roku były już wykorzystywane przy rozwijaniu modeli, dlatego wyniki traktujemy
+        jako ocenę rozwojową. Przedział 90% wyznaczamy z wcześniejszych błędów; nie gwarantuje on
+        takiego samego pokrycia podczas przyszłej fali. Najwyższa prognoza w oknie ośmiu tygodni nie
+        musi być szczytem całego sezonu.
+      </p>
+    </article>
+    <article>
+      <h2>Jak czytać wynik — przykład</h2>
+      <p>
+        Jeśli MAE wynosi 10, RMSE 15 i |bias| 2, a maksima tych składników w porównaniu wynoszą 20,
+        30 i 4, wszystkie trzy składniki po normalizacji wynoszą 0,5. Przy wagach 0,5/0,3/0,2 ocena
+        wynosi 0,5. To wynik względny, nie 50% trafności.
+      </p>
+      <p>
+        Większa waga MAE oznacza nacisk na typowy błąd; RMSE — na duże pomyłki, np. przy fali;
+        |bias| — na systematyczne przesunięcie prognoz. Bias bliski zeru może ukrywać naprzemienne
+        duże przeszacowania i niedoszacowania, dlatego nie wystarcza samodzielnie.
+      </p>
+    </article>
+    <article>
+      <h2>Sprawdź model na starszych danych</h2>
+      <p>
+        <a href="history.html">Otwórz test historyczny</a>: linia obserwacji to zgłoszona
+        zapadalność, a prognozy pochodzą z wcześniejszych chronologicznych okien testowych. W
+        treningu pozostawiano tylko etykiety wcześniejsze niż data wydania prognozy. Model może
+        wyglądać dobrze poza falą, ale mylić termin i wysokość maksimum. Sprawdzaj różne regiony i
+        horyzonty; obserwacje należą do zamrożonej wersji danych użytej w benchmarku.
+      </p>
+    </article>
+  </main>
+</html>

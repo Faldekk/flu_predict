@@ -108,6 +108,19 @@ def dashboard(data: pd.DataFrame, output: Path | None = None) -> Path:
         "__EPIDEMIC_SCRIPT__", script
     )
     path = output / "dashboard.html"
-    atomic_write(path, rendered.encode("utf-8"))
+    for page, filename in (
+        ("overview", "dashboard.html"),
+        ("trends", "forecasts.html"),
+        ("models", "models.html"),
+        ("history", "history.html"),
+        ("uncertainty", "uncertainty.html"),
+    ):
+        atomic_write(
+            output / filename, rendered.replace("__PAGE__", page).encode("utf-8")
+        )
+    atomic_write(
+        output / "explanations.html",
+        resources.joinpath("explanations.html").read_bytes(),
+    )
     print(f"Dashboard: {path}")
     return path

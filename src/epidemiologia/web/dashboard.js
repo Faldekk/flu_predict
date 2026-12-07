@@ -46,6 +46,28 @@
   ];
   const forecasts = Array.isArray(data.forecast) ? data.forecast : [];
   const intervalReports = Array.isArray(data.intervals) ? data.intervals : [];
+  const page = document.body.dataset.page || 'overview';
+  document.querySelectorAll('.nav-link').forEach((link) => {
+    const active =
+      link.getAttribute('href') ===
+      { overview: 'dashboard', trends: 'forecasts', models: 'models', uncertainty: 'uncertainty' }[
+        page
+      ] +
+        '.html';
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  const titles = {
+    overview: 'Sytuacja epidemiologiczna',
+    trends: 'Prognozy przyszłych tygodni',
+    models: 'Porównanie modeli',
+    uncertainty: 'Niepewność prognoz',
+    history: 'Test historyczny · prognoza a obserwacja',
+  };
+  byId('page-title').textContent = titles[page];
+  let selectedWeeks = page === 'history' ? 'all' : '26';
+  const errorWeights = {};
   let exportRows = [];
   let exportContext = {};
 
@@ -119,6 +141,71 @@
       body.append(row);
     }
     if (!ranking.length) emptyTable(body, 3, 'Brak wspólnych obserwacji do porównania.');
+  }
+
+  function renderWeighted(rows) {
+    const body = byId('weighted-ranking');
+    if (!body) return;
+    body.replaceChildren();
+    const results = [...new Set(rows.map((row) => row.model))].map((model) => {
+      const sample = rows.filter((row) => row.model === model);
+      return {
+        model,
+        values: [
+          average(sample, (row) => Math.abs(row.prediction - row.target)),
+          Math.sqrt(average(sample, (row) => (row.prediction - row.target) ** 2)),
+          Math.abs(average(sample, (row) => row.prediction - row.target)),
+        ],
+      };
+    });
+    const scales = [0, 1, 2].map((index) =>
+      Math.max(0, ...results.map((row) => row.values[index])),
+    );
+    results.forEach((row) => {
+      const weights = (errorWeights[row.model] ||= [0.5, 0.3, 0.2]);
+      const tr = document.createElement('tr');
+      const name = document.createElement('td');
+      name.textContent = modelName(row.model);
+      name.title = `MAE ${formatNumber(row.values[0])}; RMSE ${formatNumber(row.values[1])}; |bias| ${formatNumber(row.values[2])}`;
+      const details = document.createElement('small');
+      details.style.display = 'block';
+      details.style.color = '#738097';
+      details.textContent = `MAE ${formatNumber(row.values[0])} · RMSE ${formatNumber(row.values[1])} · |bias| ${formatNumber(row.values[2])}`;
+      name.append(details);
+      tr.append(name);
+      weights.forEach((value, index) => {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.max = '10';
+        input.step = '.1';
+        input.value = String(value);
+        input.setAttribute(
+          'aria-label',
+          `Waga ${['MAE', 'RMSE', 'bias'][index]}: ${modelName(row.model)}`,
+        );
+        input.addEventListener('change', () => {
+          weights[index] = Math.min(10, Math.max(0, Number(input.value) || 0));
+          renderWeighted(rows);
+        });
+        td.append(input);
+        tr.append(td);
+      });
+      const sum = weights.reduce((a, b) => a + b, 0);
+      const score = sum
+        ? row.values.reduce(
+            (total, value, index) =>
+              total + weights[index] * (scales[index] ? value / scales[index] : 0),
+            0,
+          ) / sum
+        : NaN;
+      const td = document.createElement('td');
+      td.textContent = formatNumber(score);
+      tr.append(td);
+      body.append(tr);
+    });
+    if (!results.length) emptyTable(body, 5, 'Brak wspólnych obserwacji do oceny.');
   }
 
   function emptyTable(body, columns, message) {
@@ -199,7 +286,10 @@
         (row) => matches(row) && numeric(row.incidence) && Number.isFinite(Date.parse(row.date)),
       )
       .sort((a, b) => a.date.localeCompare(b.date));
-    const future = forecasts.filter(matches).sort((a, b) => a.horizon - b.horizon);
+    const today = new Date().toISOString().slice(0, 10);
+    const future = forecasts
+      .filter((row) => matches(row) && (page !== 'trends' || row.target_date.slice(0, 10) > today))
+      .sort((a, b) => a.horizon - b.horizon);
     const scored = predictions.filter(
       (row) =>
         matches(row) &&
@@ -224,38 +314,74 @@
     );
     renderLatest(history, future);
     renderRanking(scored, current.model);
+    renderWeighted(scored);
     renderIntervals(current.disease);
 
+    if (page === 'trends') {
+      current.model = 'auto';
+      byId('model').value = 'auto';
+      byId('model').disabled = true;
+    }
     let chartHistory;
     let chartForecast;
     if (current.model === 'auto') {
-      chartHistory = history.slice(-26);
+      chartHistory = history;
       chartForecast = future;
       text(
         'chart-caption',
-        'Bieżący snapshot: ostatnie 26 tygodni obserwacji i prognoza auto na 8 tygodni. Pasmo oznacza dostępny empiryczny przedział 90%.',
+        'Aktualne dane i prognoza Auto na najbliższe tygodnie. Zacieniony obszar przedstawia dostępny przedział prognozy 90%.',
       );
     } else {
       chartHistory = benchmarkHistory
         .filter(
           (row) => matches(row) && numeric(row.incidence) && Number.isFinite(Date.parse(row.date)),
         )
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(-104);
+        .sort((a, b) => a.date.localeCompare(b.date));
       chartForecast = selected;
       text(
         'chart-caption',
-        `Zamrożony snapshot benchmarku: obserwacje i historyczne prognozy ${modelName(current.model)} na ${current.horizon} tyg. Błędy odnoszą się do tej samej wersji danych.`,
+        `Historyczna wersja danych: obserwacje i prognozy testowe ${modelName(current.model)} na ${current.horizon} tyg. Pokazane błędy obliczono na tej samej wersji obserwacji.`,
       );
     }
+    if (page === 'trends')
+      text(
+        'chart-caption',
+        future.length
+          ? 'Prognoza zgłoszonej zapadalności dla tygodni rozpoczynających się po dzisiejszej dacie. Zakres zależy od aktualności danych źródłowych.'
+          : 'Brak przyszłych tygodni w zapisanej prognozie. Pobierz nowe dane i ponownie uruchom prognozowanie.',
+      );
+    if (selectedWeeks !== 'all' && chartHistory.length) {
+      const cutoff = Date.parse(chartHistory.at(-1).date) - (Number(selectedWeeks) - 1) * 7 * DAY;
+      chartHistory = chartHistory.filter((row) => Date.parse(row.date) >= cutoff);
+      chartForecast = chartForecast.filter((row) => Date.parse(row.target_date) >= cutoff);
+    }
     drawChart(chartHistory, chartForecast);
+    if (
+      chartForecast.some(
+        (row) =>
+          numeric(row.upper90) &&
+          row.upper90 >
+            Math.max(
+              1,
+              ...chartHistory.map((item) => item.incidence),
+              ...chartForecast.map((item) => item.prediction),
+            ) *
+              1.025,
+      )
+    ) {
+      text(
+        'chart-caption',
+        byId('chart-caption').textContent +
+          ' Oś dopasowano do krzywych. Część przedziału wykraczająca poza wykres nie jest widoczna — pełne granice sprawdzisz w podpowiedzi punktu lub w CSV.',
+      );
+    }
     text(
       'active-filters',
       `${current.disease} / ${current.region} / ${modelName(current.model)} / +${current.horizon} tyg.`,
     );
     text(
       'live-status',
-      `Wyświetlono ${selected.length} wspólnych celów: ${current.disease}, ${current.region}, horyzont ${current.horizon} tygodni.`,
+      `Wyświetlono ${selected.length} obserwacji ocenionych dla wszystkich modeli: ${current.disease}, ${current.region}, horyzont ${current.horizon} tygodni.`,
     );
     exportRows = (current.model === 'auto' ? future : selected).map((row) => ({
       ...row,
@@ -301,16 +427,16 @@
     const largest = Math.max(
       1,
       ...history.map((row) => row.incidence),
-      ...valid.map((row) =>
-        numeric(row.upper90) ? Math.max(row.upper90, row.prediction) : row.prediction,
-      ),
+      ...valid.map((row) => row.prediction),
     );
+    // Mały margines i drobny krok: maksimum 1500 daje oś do około 1550, nie 2000.
     const magnitude = 10 ** Math.floor(Math.log10(largest));
-    const ceiling = Math.ceil((largest * 1.08) / magnitude) * magnitude;
+    const step = magnitude / 20;
+    const ceiling = Math.ceil((largest * 1.025) / step) * step;
     const left = 64;
-    const right = 794;
+    const right = 1070;
     const top = 29;
-    const bottom = 278;
+    const bottom = 400;
     const x = (date) => left + ((Date.parse(date) - start) / (end - start)) * (right - left);
     const y = (value) => bottom - (value / ceiling) * (bottom - top);
     const pointPath = (points) =>
@@ -342,7 +468,7 @@
         'text',
         {
           x: x(date),
-          y: 307,
+          y: 438,
           'text-anchor': index === 0 ? 'start' : index === 4 ? 'end' : 'middle',
           fill: '#8a97ad',
           'font-size': 11,
@@ -352,11 +478,11 @@
     }
     const band = valid.filter((row) => numeric(row.lower90) && numeric(row.upper90));
     if (band.length > 1) {
-      const upper = band.map((row) => [x(row.target_date), y(row.upper90)]);
+      const upper = band.map((row) => [x(row.target_date), y(Math.min(ceiling, row.upper90))]);
       const lower = band
         .slice()
         .reverse()
-        .map((row) => [x(row.target_date), y(row.lower90)]);
+        .map((row) => [x(row.target_date), y(Math.max(0, Math.min(ceiling, row.lower90)))]);
       make('path', { d: `${pointPath([...upper, ...lower])} Z`, fill: '#e6eaff', opacity: 0.8 });
     }
     let observedPath = '';
@@ -603,7 +729,7 @@
   fillOptions(
     'model',
     ['auto', ...new Set(predictions.filter((row) => row.model !== 'auto').map((row) => row.model))],
-    'auto',
+    page === 'history' ? 'hgb' : 'auto',
     modelName,
   );
   fillOptions(
@@ -618,6 +744,20 @@
   );
   text('source-date', latestDate ? dateLabel(latestDate) : 'Brak danych');
   byId('export')?.addEventListener('click', exportCsv);
+  document.querySelectorAll('.trend-range-options button').forEach((button) => {
+    button.addEventListener('click', () => {
+      selectedWeeks = button.dataset.weeks;
+      document
+        .querySelectorAll('.trend-range-options button')
+        .forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+      render();
+    });
+  });
+  document
+    .querySelectorAll('.trend-range-options button')
+    .forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.weeks === selectedWeeks)),
+    );
   setupNavigation();
   render();
 })();
