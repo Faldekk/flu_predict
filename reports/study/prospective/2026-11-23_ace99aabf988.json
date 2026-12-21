@@ -1,0 +1,25 @@
+{
+  "created_utc": "2026-12-04T07:57:59.322285+00:00",
+  "seed": 2026,
+  "configuration": {
+    "model": "auto",
+    "forecast_sha256": "ace99aabf98860d0168a1c54cc7e28e5b75f9d3b643bff5a6d5a9b9d07635869"
+  },
+  "commit_sha": "9442fee999bb5272fca9e0fc8d133abd4d8c6fca",
+  "working_tree_modified": true,
+  "data_sha256": "5f1f42ae4fae4bee9ec4c9b2d6241baf355a8a2e8a7804423d2faa2b48a37ab9",
+  "rows": 7177,
+  "first_observation": "2024-01-01",
+  "training_cutoff": "2026-11-23",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "statsmodels": "0.15.0",
+    "lightgbm": "4.7.0"
+  },
+  "source_sha256": "1b485599dd5ce108ce7c59360457b9b9017deeb56fd690c12208f2cdb369639d",
+  "evaluation_status": "development; 2026 previously used in model selection",
+  "vintage_warning": "Current retrospective snapshot, not historical publication vintages."
+}

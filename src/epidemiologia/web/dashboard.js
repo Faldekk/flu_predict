@@ -279,8 +279,30 @@
     );
   }
 
+  function renderProspective(current) {
+    const rows = (data.prospective || []).filter(
+      (row) =>
+        row.disease === current.disease &&
+        row.region === current.region &&
+        row.model === current.model &&
+        row.horizon === current.horizon &&
+        numeric(row.target) &&
+        numeric(row.prediction),
+    );
+    const mae = average(rows, (row) => Math.abs(row.prediction - row.target));
+    const rmse = Math.sqrt(average(rows, (row) => (row.prediction - row.target) ** 2));
+    const bias = average(rows, (row) => row.prediction - row.target);
+    text(
+      'prospective-score',
+      rows.length
+        ? `${modelName(current.model)} · +${current.horizon} tyg. · ${rows.length} ocenionych prognoz · MAE ${formatNumber(mae)} · RMSE ${formatNumber(rmse)} · bias ${formatNumber(bias)} /100 tys.`
+        : 'Brak rozstrzygniętych prognoz dla tego wyboru. Po pojawieniu się nowych danych aktualizacja automatycznie przeliczy ocenę.',
+    );
+  }
+
   function render() {
     const current = selection();
+    renderProspective(current);
     text(
       'metadata-selection',
       `${current.disease} · ${current.region} · ${modelName(current.model)} · horyzont ${current.horizon} tyg.`,
@@ -298,7 +320,12 @@
         ? modelForecasts.filter((row) => row.model === current.model)
         : forecasts;
     const future = forecastSource
-      .filter((row) => matches(row) && row.target_date > row.origin)
+      .filter(
+        (row) =>
+          matches(row) &&
+          row.target_date > row.origin &&
+          (page !== 'trends' || row.horizon <= current.horizon),
+      )
       .sort((a, b) => a.horizon - b.horizon);
     const scored = predictions.filter(
       (row) =>
@@ -324,8 +351,14 @@
     );
     text(
       'forecast-intro',
-      `Prognoza ${modelName(page === 'trends' ? current.model : 'auto')} · najwyższy poziom w ośmiotygodniowym oknie`,
+      `Prognoza ${modelName(page === 'trends' ? current.model : 'auto')} · najwyższy poziom w oknie ${page === 'trends' ? current.horizon : 8} tyg.`,
     );
+    text(
+      'forecast-title',
+      page === 'trends' ? `Prognoza do ${current.horizon} tygodni` : 'Horyzont prognozy',
+    );
+    const horizonTag = document.querySelector('.forecast-panel .panel-tag');
+    if (horizonTag) horizonTag.textContent = `1–${page === 'trends' ? current.horizon : 8} tygodni`;
     renderLatest(history, future);
     renderRanking(scored, current.model);
     renderWeighted(scored);
@@ -356,7 +389,7 @@
       text(
         'chart-caption',
         future.length
-          ? `Prognoza ${modelName(current.model)} na 1–8 tygodni po ostatniej obserwacji (${dateLabel(history.at(-1)?.date)}). To przyszłość względem danych źródłowych, które mogą być opóźnione.`
+          ? `Prognoza ${modelName(current.model)} na 1–${current.horizon} tygodni po ostatniej obserwacji (${dateLabel(history.at(-1)?.date)}). To przyszłość względem danych źródłowych, które mogą być opóźnione.`
           : 'Brak przyszłych tygodni w zapisanej prognozie. Pobierz nowe dane i ponownie uruchom prognozowanie.',
       );
     if (selectedWeeks !== 'all' && chartHistory.length) {
@@ -364,7 +397,33 @@
       chartHistory = chartHistory.filter((row) => Date.parse(row.date) >= cutoff);
       chartForecast = chartForecast.filter((row) => Date.parse(row.target_date) >= cutoff);
     }
-    drawChart(chartHistory, chartForecast);
+    const comparisonNames =
+      page === 'trends'
+        ? [...document.querySelectorAll('#compare-model-options input:checked')]
+            .map((input) => input.value)
+            .filter((name) => name !== current.model)
+        : [];
+    const comparisonRows = [
+      ...modelForecasts,
+      ...forecasts.map((row) => ({ ...row, model: 'auto' })),
+    ].filter(
+      (row) =>
+        comparisonNames.includes(row.model) &&
+        matches(row) &&
+        row.horizon <= current.horizon &&
+        row.target_date > row.origin,
+    );
+    const legend = byId('comparison-legend');
+    if (legend) {
+      legend.replaceChildren();
+      for (const name of comparisonNames) {
+        const item = document.createElement('span');
+        item.textContent = modelName(name);
+        item.style.borderColor = modelColors[name] || '#ddd';
+        legend.append(item);
+      }
+    }
+    drawChart(chartHistory, chartForecast, comparisonRows);
     if (
       chartForecast.some(
         (row) =>
@@ -390,9 +449,15 @@
     );
     text(
       'live-status',
-      `Wyświetlono ${selected.length} obserwacji ocenionych dla wszystkich modeli: ${current.disease}, ${current.region}, horyzont ${current.horizon} tygodni.`,
+      `Ocena historyczna: ${selected.length} prognoz modelu ${modelName(current.model)} dla ${current.disease}, ${current.region}, dokładnie +${current.horizon} tyg. Wykres przyszłości obejmuje tygodnie od 1 do wybranego horyzontu.`,
     );
-    exportRows = (page === 'trends' || current.model === 'auto' ? future : selected).map((row) => ({
+    exportRows = (
+      page === 'trends'
+        ? [...future, ...comparisonRows]
+        : current.model === 'auto'
+          ? future
+          : selected
+    ).map((row) => ({
       ...row,
       unit: 'reported_cases_per_100k',
       snapshot: page === 'trends' || current.model === 'auto' ? 'current' : 'benchmark',
@@ -402,7 +467,7 @@
     if (exportButton) exportButton.disabled = !exportRows.length;
   }
 
-  function drawChart(history, prediction) {
+  function drawChart(history, prediction, comparisons = []) {
     const svg = byId('chart');
     svg.replaceChildren();
     svg.onpointermove = null;
@@ -427,9 +492,13 @@
       );
       return;
     }
+    const extra = comparisons.filter(
+      (row) => numeric(row.prediction) && Number.isFinite(Date.parse(row.target_date)),
+    );
     const dates = [
       ...history.map((row) => Date.parse(row.date)),
       ...valid.map((row) => Date.parse(row.target_date)),
+      ...extra.map((row) => Date.parse(row.target_date)),
     ];
     const start = Math.min(...dates);
     const end = Math.max(start + 7 * DAY, ...dates);
@@ -437,6 +506,7 @@
       1,
       ...history.map((row) => row.incidence),
       ...valid.map((row) => row.prediction),
+      ...extra.map((row) => row.prediction),
     );
     // Mały margines i drobny krok: maksimum 1500 daje oś do około 1550, nie 2000.
     const magnitude = 10 ** Math.floor(Math.log10(largest));
@@ -520,12 +590,30 @@
         'stroke-dasharray': '7 5',
       });
 
+    for (const name of new Set(extra.map((row) => row.model))) {
+      const rows = extra.filter((row) => row.model === name).sort((a, b) => a.horizon - b.horizon);
+      const path = make('path', {
+        d: pointPath(rows.map((row) => [x(row.target_date), y(row.prediction)])),
+        fill: 'none',
+        stroke: modelColors[name] || '#ddd',
+        'stroke-width': 2,
+        'stroke-dasharray': '4 4',
+        'data-model': name,
+      });
+      make('title', {}, modelName(name), path);
+    }
     const points = [
       ...history.map((row) => ({
         date: row.date,
         value: row.incidence,
         kind: 'Obserwacja',
         color: '#53e2d3',
+      })),
+      ...extra.map((row) => ({
+        date: row.target_date,
+        value: row.prediction,
+        kind: modelName(row.model),
+        color: modelColors[row.model] || '#ddd',
       })),
       ...valid.map((row) => ({
         date: row.target_date,
@@ -623,6 +711,29 @@
         tabindex: 0,
         role: 'img',
         'aria-label': `Prognoza ${dateLabel(row.target_date)}: ${formatNumber(row.prediction)} na 100 tysięcy`,
+      });
+      dot.addEventListener('focus', () => showTooltip(point));
+      dot.addEventListener('blur', hideTooltip);
+      dot.addEventListener('pointerenter', () => showTooltip(point));
+    }
+    for (const row of extra) {
+      const point = {
+        date: row.target_date,
+        value: row.prediction,
+        kind: modelName(row.model),
+        color: modelColors[row.model] || '#ddd',
+      };
+      const dot = make('circle', {
+        cx: x(row.target_date),
+        cy: y(row.prediction),
+        r: 3.5,
+        fill: point.color,
+        stroke: '#101020',
+        'stroke-width': 1,
+        tabindex: 0,
+        role: 'img',
+        'data-comparison-model': row.model,
+        'aria-label': `${point.kind} ${dateLabel(row.target_date)}: ${formatNumber(row.prediction)} na 100 tysięcy`,
       });
       dot.addEventListener('focus', () => showTooltip(point));
       dot.addEventListener('blur', hideTooltip);
@@ -751,7 +862,7 @@
   fillOptions(
     'horizon',
     [1, 2, 3, 4, 5, 6, 7, 8],
-    1,
+    page === 'trends' ? 8 : 1,
     (value) => `${value} ${value === 1 ? 'tydzień' : value < 5 ? 'tygodnie' : 'tygodni'}`,
   );
   const latestDate = observations.reduce(
@@ -759,6 +870,32 @@
     '',
   );
   text('source-date', latestDate ? dateLabel(latestDate) : 'Brak danych');
+  if (page === 'trends')
+    document.querySelector('label[for="horizon"]').textContent = 'Horyzont prognozy (tygodnie)';
+  const ageDays = Math.max(0, Math.floor((Date.now() - Date.parse(latestDate)) / DAY));
+  const stale = ageDays > 14;
+  text(
+    'data-freshness',
+    `Ostatni tydzień obserwacji: ${dateLabel(latestDate)} · ${ageDays} dni od początku tygodnia${stale ? ' · dane opóźnione' : ''}.`,
+  );
+  const freshnessPanel = document.querySelector('.freshness-panel');
+  if (freshnessPanel) freshnessPanel.dataset.stale = String(stale);
+  text(
+    'forecast-freshness',
+    `Prognozy przeliczone: ${dateLabel(data.metadata?.forecast_created)} · stan danych prognozy: ${dateLabel(data.metadata?.forecast_cutoff)}. Aktualizacja: python main.py dashboard --refresh-data.${data.metadata?.forecast_cutoff && dateLabel(data.metadata.forecast_cutoff) !== dateLabel(latestDate) ? ' Uwaga: prognoza pochodzi z innej wersji czasowej danych.' : ''}${data.metadata?.selection_source === 'persistence_until_validated_selection' ? ' Auto: ostatnia wartość do czasu wykonania walidacji modeli.' : ''}`,
+  );
+  const options = byId('compare-model-options');
+  if (options)
+    for (const name of ['auto', ...new Set(modelForecasts.map((row) => row.model))]) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = name;
+      input.addEventListener('change', render);
+      label.append(input, document.createTextNode(modelName(name)));
+      options.append(label);
+    }
+
   byId('export')?.addEventListener('click', exportCsv);
   document.querySelectorAll('.trend-range-options button').forEach((button) => {
     button.addEventListener('click', () => {

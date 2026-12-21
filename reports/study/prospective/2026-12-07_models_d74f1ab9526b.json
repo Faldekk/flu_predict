@@ -1,0 +1,203 @@
+{
+  "created_utc": "2026-12-21T18:23:23.356262+00:00",
+  "seed": 2026,
+  "configuration": {
+    "models": [
+      "persistence",
+      "seasonal",
+      "ridge",
+      "hgb",
+      "lightgbm",
+      "auto"
+    ],
+    "selection_source": "saved_validation_selection",
+    "auto_choices": [
+      {
+        "disease": "COVID-19",
+        "horizon": 1,
+        "model": "persistence",
+        "MAE": 3.010099192254427,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "COVID-19",
+        "horizon": 2,
+        "model": "persistence",
+        "MAE": 4.9990262214706895,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "COVID-19",
+        "horizon": 3,
+        "model": "persistence",
+        "MAE": 7.637993946516639,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "COVID-19",
+        "horizon": 4,
+        "model": "persistence",
+        "MAE": 8.330858900663312,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "COVID-19",
+        "horizon": 5,
+        "model": "persistence",
+        "MAE": 9.882249548616835,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "COVID-19",
+        "horizon": 6,
+        "model": "persistence",
+        "MAE": 11.4685649114202,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "COVID-19",
+        "horizon": 7,
+        "model": "persistence",
+        "MAE": 12.814690832300686,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "COVID-19",
+        "horizon": 8,
+        "model": "persistence",
+        "MAE": 13.218500202157623,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "Grypa",
+        "horizon": 1,
+        "model": "persistence",
+        "MAE": 21.340791674433127,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "Grypa",
+        "horizon": 2,
+        "model": "persistence",
+        "MAE": 34.10951043998405,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "Grypa",
+        "horizon": 3,
+        "model": "persistence",
+        "MAE": 36.09595890658768,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "Grypa",
+        "horizon": 4,
+        "model": "persistence",
+        "MAE": 38.701821878310874,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "Grypa",
+        "horizon": 5,
+        "model": "seasonal",
+        "MAE": 28.520163545467877,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "Grypa",
+        "horizon": 6,
+        "model": "seasonal",
+        "MAE": 31.203967849890823,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "Grypa",
+        "horizon": 7,
+        "model": "ridge",
+        "MAE": 27.281585899944197,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "Grypa",
+        "horizon": 8,
+        "model": "seasonal",
+        "MAE": 26.81246868977116,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "RSV",
+        "horizon": 1,
+        "model": "persistence",
+        "MAE": 2.041778523069095,
+        "reason": "Brak stabilnej przewagi nad prostszym modelem."
+      },
+      {
+        "disease": "RSV",
+        "horizon": 2,
+        "model": "hgb",
+        "MAE": 2.576620305635514,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "RSV",
+        "horizon": 3,
+        "model": "lightgbm",
+        "MAE": 2.8961214910354545,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "RSV",
+        "horizon": 4,
+        "model": "hgb",
+        "MAE": 3.124434117552513,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "RSV",
+        "horizon": 5,
+        "model": "ridge",
+        "MAE": 3.2460117004108957,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "RSV",
+        "horizon": 6,
+        "model": "lightgbm",
+        "MAE": 3.92244115066792,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "RSV",
+        "horizon": 7,
+        "model": "ridge",
+        "MAE": 2.7755768689074416,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      },
+      {
+        "disease": "RSV",
+        "horizon": 8,
+        "model": "ridge",
+        "MAE": 2.510483399384354,
+        "reason": "Przewaga >=5% i wygrana w co najmniej 2/3 okien; kontrola pokrycia."
+      }
+    ],
+    "forecast_sha256": "d74f1ab9526b605a8fd024564b743cb26ae83678fed100d0e9477cb619123582"
+  },
+  "commit_sha": "2637818a8f4a44e5a006011bc979b14e8d153575",
+  "working_tree_modified": true,
+  "data_sha256": "2fcddbee44d59acc3e42c55ef9f2f19b2bf75a3a61c14b2fedd98a92641fbe21",
+  "rows": 7273,
+  "first_observation": "2024-01-01",
+  "training_cutoff": "2026-12-07",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "statsmodels": "0.15.0",
+    "lightgbm": "4.7.0"
+  },
+  "source_sha256": "e5cc70a477632357bd3c6251d710fe48939e2ed96e9d726453f1b5045ac678b5",
+  "evaluation_status": "development; 2026 previously used in model selection",
+  "vintage_warning": "Current retrospective snapshot, not historical publication vintages."
+}

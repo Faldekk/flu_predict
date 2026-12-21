@@ -50,3 +50,8 @@ coverage.xml
 !/reports/study/model_forecasts.csv
 !/reports/study/forecast.csv
 !/reports/study/forecast_metadata.json
+
+!/reports/study/model_selection.json
+!/reports/study/prospective_metrics.csv
+!/reports/study/prospective_predictions.csv
+!/reports/study/prospective/

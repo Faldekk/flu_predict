@@ -34,4 +34,14 @@ Weryfikacja obejmuje kontrakt komponentów, kompletność osadzenia zasobów, za
 
 ## Weryfikacja wdrożenia
 
-48 testów Pythona przeszło. Prettier, Ruff i node --check przeszły. Przeglądarka: sprawdzono szerokości 1440 i 390 px, zmianę choroby/modelu/horyzontu, mobilne menu i nawigację, fokus podpowiedzi na wykresie oraz rzeczywisty eksport CSV z jednostkami i oznaczeniem snapshotu. Konsola nie zgłosiła błędów JavaScript. Sumy SHA-256 forecast.csv i sequential_auto.csv są identyczne jak przed zmianą frontendu.
+52 testy Pythona przeszły. Przeglądarka: sprawdzono 288 kombinacji modeli, chorób i województw, porównanie kilku modeli, zmianę horyzontu do 3 i 1 tygodnia, punkty porównania na jeden tydzień oraz rzeczywisty eksport CSV (3 modele × 3 tygodnie). Konsola nie zgłosiła błędów JavaScript. Wszystkie 384 prognozy Auto są identyczne z odpowiednimi wierszami modeli bazowych z tego samego przebiegu. Dane i prognozy zostały zaktualizowane; dawne sumy kontrolne nie dotyczą obecnych wyników.
+
+## Aktualizacja i ocena przyszłości
+
+`python main.py dashboard --refresh-data` pobiera aktualny oficjalny arkusz, ocenia dawne zapisane prognozy, przelicza pięć modeli i składa Auto z ich aktualnych wyników. `python main.py refresh` wykonuje ten sam pełny przebieg. Bez flagi dashboard używa danych lokalnych. Auto zachowuje wybory z walidacji `model_selection.json`; bez takiej konfiguracji jawnie stosuje ostatnią wartość. Wybory nie mogą korzystać z etykiet późniejszych niż początek prognozy.
+
+Na Trendach zakres 1–N faktycznie skraca krzywe i eksport do N tygodni, a karty błędów historycznych oraz ocena prospektywna dotyczą dokładnie horyzontu +N. Domyślne N to 8. Pola porównawcze pozwalają nakładać kilka modeli na wspólną oś, z legendą i podpowiedziami. Przedział i maksimum dotyczą modelu głównego.
+
+Baner podaje datę obserwacji, liczbę dni od początku tygodnia i datę przeliczenia modeli. Po 14 dniach oznacza opóźnienie źródła; odświeżenie nie gwarantuje nowszej publikacji.
+
+Prognozy wszystkich modeli i Auto są zapisywane w niezmiennych plikach `reports/study/prospective/`, z datą wydania i hashem integralności. Powtórzenie identycznej prognozy nie zmienia pierwotnej daty wydania. Ocena dopuszcza tylko cele po dniu wydania, po pojawieniu się rzeczywistych obserwacji. Różne wydania są osobnymi decyzjami i mogą dotyczyć tego samego tygodnia docelowego. Karta na stronie pokazuje liczbę ocen, MAE, RMSE i bias dla wybranego regionu, choroby, modelu i horyzontu. Brak oceny oznacza oczekiwanie na obserwacje, a nie zerowy błąd. Cele pochodzą z bieżącego źródła i mogą być rewidowane.

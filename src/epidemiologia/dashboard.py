@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .data import OUTPUT, atomic_write
+from .data import OUTPUT, DATA, atomic_write
 from .validation.selection import common_observations
 
 RESULT_COLUMNS = [
@@ -75,6 +75,14 @@ def dashboard(data: pd.DataFrame, output: Path | None = None) -> Path:
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         benchmark_cutoff = metadata.get("training_cutoff")
 
+    forecast_metadata = {}
+    if (output / "forecast_metadata.json").exists():
+        forecast_metadata = json.loads(
+            (output / "forecast_metadata.json").read_text(encoding="utf-8")
+        )
+    manifest = {}
+    if (DATA / "manifest.json").exists():
+        manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
     payload = {
         "history": _records(data, ["disease", "region", "date", "incidence"]),
         "benchmark_history": benchmark_history,
@@ -86,11 +94,20 @@ def dashboard(data: pd.DataFrame, output: Path | None = None) -> Path:
         ),
         "metrics": _records(_read_report(output / "sequential_auto.csv")),
         "intervals": _records(_read_report(output / "interval_strategies.csv")),
+        "prospective": _records(
+            _read_report(output / "prospective_predictions.csv"), RESULT_COLUMNS
+        ),
         "metadata": {
             "source": "Centrum e-Zdrowia",
             "validation": "development",
             "data_cutoff": str(data.date.max().date()),
             "benchmark_cutoff": benchmark_cutoff,
+            "forecast_cutoff": forecast_metadata.get("training_cutoff"),
+            "forecast_created": forecast_metadata.get("created_utc"),
+            "retrieved_at": manifest.get("retrieved_at_utc"),
+            "selection_source": forecast_metadata.get("configuration", {}).get(
+                "selection_source"
+            ),
         },
     }
     resources = files("epidemiologia.web")

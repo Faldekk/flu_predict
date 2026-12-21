@@ -1534,6 +1534,50 @@
           font-size: 12px;
         }
       }
+      .freshness-panel[data-stale='true'] {
+        border-color: #d8aa55;
+      }
+      .compare-controls {
+        border: 1px solid #393251;
+        border-radius: 14px;
+        padding: 16px;
+        margin: 0 24px 14px;
+      }
+      .compare-controls legend {
+        color: #c8c0ed;
+        padding: 0 8px;
+      }
+      #compare-model-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      #compare-model-options label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #393251;
+        border-radius: 9px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      #compare-model-options input {
+        accent-color: #9b86ff;
+      }
+      #comparison-legend {
+        padding: 0 24px 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      #comparison-legend span {
+        border-left: 3px solid;
+        padding-left: 8px;
+      }
+      body:not([data-page='trends']) #compare-controls,
+      body:not([data-page='trends']) #comparison-legend {
+        display: none;
+      }
     </style>
   </head>
   <body data-page="__PAGE__">
@@ -1676,6 +1720,26 @@
         </div>
       </header>
       <main>
+        <section
+          class="panel freshness-panel"
+          aria-label="Aktualność danych"
+          style="padding: 16px 24px; margin-bottom: 20px"
+        >
+          <strong id="data-freshness">Sprawdzanie aktualności danych…</strong>
+          <p id="forecast-freshness" class="panel-subtitle"></p>
+        </section>
+        <section
+          id="prospective-panel"
+          class="panel"
+          style="padding: 20px 24px; margin-bottom: 20px"
+        >
+          <h2>Jak sprawdziły się zapisane prognozy?</h2>
+          <p>
+            Ocena obejmuje wyłącznie tygodnie po dniu zapisania prognozy, dla których pojawiły się
+            już obserwacje. Każde wydanie prognozy jest osobną ocenianą decyzją.
+          </p>
+          <p id="prospective-score" role="status"></p>
+        </section>
         <section id="weighted-analysis" class="panel" style="padding: 24px; margin-bottom: 24px">
           <h2>Ważona ocena modeli</h2>
           <p>
@@ -1779,7 +1843,10 @@
             </div>
             <div class="filter">
               <label for="horizon">Horyzont prognozy</label
-              ><select id="horizon"></select>
+              ><select id="horizon" aria-describedby="horizon-help"></select>
+              <small id="horizon-help"
+                >Wykres: od 1 do wybranego tygodnia. Błędy: dokładnie wybrany horyzont.</small
+              >
             </div>
           </div>
           <div class="cards">
@@ -1924,6 +1991,15 @@
                 <button type="button" data-weeks="all" aria-pressed="false">Całość</button>
               </div>
             </div>
+            <fieldset id="compare-controls" class="compare-controls">
+              <legend>Porównaj z innymi modelami</legend>
+              <div id="compare-model-options"></div>
+              <p class="panel-subtitle">
+                Przedział 90% i maksimum dotyczą modelu głównego. Linie porównawcze oraz eksport
+                obejmują wybrane modele.
+              </p>
+            </fieldset>
+            <div id="comparison-legend" class="panel-subtitle" aria-live="polite"></div>
             <div class="chart-shell">
               <svg
                 id="chart"

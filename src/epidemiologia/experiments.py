@@ -471,7 +471,13 @@ def evaluate_prospective(
         merged["forecast_file"] = path.name
         rows.append(merged)
     if not rows or all(row.empty for row in rows):
-        result = pd.DataFrame(columns=["model", "disease", "samples", "MAE"])
+        result = pd.DataFrame(
+            columns=["model", "disease", "horizon", "samples", "MAE", "RMSE", "bias"]
+        )
+        atomic_write(
+            output / "prospective_predictions.csv",
+            b"model,disease,region,target_date,target,prediction\n",
+        )
         print("Brak nowych obserwacji kwalifikujących się do oceny prospektywnej.")
     else:
         details = pd.concat(rows, ignore_index=True)
@@ -487,15 +493,77 @@ def evaluate_prospective(
     return result
 
 
+def combine_dashboard_auto(
+    result: pd.DataFrame, selection: dict, origin: pd.Timestamp
+) -> pd.DataFrame:
+    """Auto wybiera choroba/horyzont z tego samego przebiegu prognozowania."""
+    if selection.get("schema_version") != 2 or not selection.get("choices"):
+        raise ValueError("Niepoprawna konfiguracja selekcji Auto.")
+    if pd.Timestamp(selection["last_target_date"]) > origin:
+        raise ValueError("Selekcja Auto korzysta z przyszłych etykiet.")
+    choices = pd.DataFrame(selection["choices"])[["disease", "horizon", "model"]]
+    if choices.duplicated(["disease", "horizon"]).any():
+        raise ValueError("Powtórzone wybory Auto.")
+    auto = result.merge(
+        choices, on=["disease", "horizon", "model"], validate="many_to_one"
+    )
+    expected = result[["disease", "region", "horizon"]].drop_duplicates()
+    if len(auto) != len(expected):
+        raise ValueError("Brak modelu wybranego przez Auto dla części prognoz.")
+    auto = auto.copy()
+    auto["selected_model"] = auto["model"]
+    auto["model"] = "auto"
+    return auto
+
+
 def forecast_dashboard_models(data: pd.DataFrame, output: Path) -> pd.DataFrame:
-    """Przelicza warianty przyszłości bez nadpisywania prognozy Auto."""
+    """Przelicza warianty i Auto na jednym snapshotcie; zamraża prognozy do późniejszej oceny."""
+    output = Path(output)
     names = ("persistence", "seasonal", "ridge", "hgb", "lightgbm")
     forecasts = []
     for name in names:
         print(f"Prognoza przyszłych tygodni: {name}", flush=True)
         forecasts.append(forecast_v2(data, name, output=output, persist=False))
     result = pd.concat(forecasts, ignore_index=True)
+    selection_path = output / "model_selection.json"
+    if selection_path.exists():
+        selection = json.loads(selection_path.read_text(encoding="utf-8"))
+        selection_source = "saved_validation_selection"
+    else:
+        selection = {
+            "schema_version": 2,
+            "last_target_date": str(data.date.max().date()),
+            "choices": [
+                dict(disease=d, horizon=h, model="persistence")
+                for d in DISEASES
+                for h in range(1, 9)
+            ],
+        }
+        selection_source = "persistence_until_validated_selection"
+    auto = combine_dashboard_auto(result, selection, data.date.max())
+    combined = pd.concat([result, auto], ignore_index=True)
+    metadata = experiment_metadata(
+        data,
+        {
+            "models": [*names, "auto"],
+            "selection_source": selection_source,
+            "auto_choices": selection["choices"],
+        },
+    )
+    digest = hashlib.sha256(combined.to_csv(index=False).encode()).hexdigest()
+    snapshot = (
+        output / "prospective" / f"{data.date.max().date()}_models_{digest[:12]}.csv"
+    )
+    if not snapshot.exists():
+        atomic_write(snapshot, combined.to_csv(index=False).encode("utf-8"))
+        frozen_metadata = {
+            **metadata,
+            "configuration": {**metadata["configuration"], "forecast_sha256": digest},
+        }
+        write_json(snapshot.with_suffix(".json"), frozen_metadata)
     atomic_write(
         output / "model_forecasts.csv", result.to_csv(index=False).encode("utf-8")
     )
+    atomic_write(output / "forecast.csv", auto.to_csv(index=False).encode("utf-8"))
+    write_json(output / "forecast_metadata.json", metadata)
     return result

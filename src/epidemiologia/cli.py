@@ -89,6 +89,11 @@ def create_parser() -> argparse.ArgumentParser:
         "dashboard", help="Zbuduj lokalny interaktywny raport HTML."
     )
     board.add_argument("--output", type=Path)
+    board.add_argument(
+        "--refresh-data",
+        action="store_true",
+        help="Pobierz dane przed wspólną aktualizacją modeli i Auto.",
+    )
     frozen = commands.add_parser("freeze", help="Zamroź protokół i migawkę danych.")
     frozen.add_argument("--output", type=Path)
     refresh = commands.add_parser(
@@ -138,15 +143,26 @@ def main() -> None:
             from .experiments import forecast_dashboard_models
             from .data import OUTPUT
 
+            if arguments.refresh_data:
+                download()
             data = prepare_data()
             output = arguments.output or OUTPUT / "study"
+            from .experiments import evaluate_prospective
+
+            evaluate_prospective(data, output)
             forecast_dashboard_models(data, output)
             dashboard(data, output)
         elif arguments.command == "refresh":
-            from .experiments import evaluate_prospective
+            from .experiments import evaluate_prospective, forecast_dashboard_models
+            from .dashboard import dashboard
+            from .data import OUTPUT
 
             download()
-            evaluate_prospective(prepare_data(), arguments.output)
+            data = prepare_data()
+            output = arguments.output or OUTPUT / "study"
+            evaluate_prospective(data, output)
+            forecast_dashboard_models(data, output)
+            dashboard(data, output)
         elif arguments.command == "benchmark":
             from .experiments import benchmark
 
