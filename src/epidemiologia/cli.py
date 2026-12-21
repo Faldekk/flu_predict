@@ -135,7 +135,13 @@ def main() -> None:
         elif arguments.command == "dashboard":
             from .dashboard import dashboard
 
-            dashboard(prepare_data(), arguments.output)
+            from .experiments import forecast_dashboard_models
+            from .data import OUTPUT
+
+            data = prepare_data()
+            output = arguments.output or OUTPUT / "study"
+            forecast_dashboard_models(data, output)
+            dashboard(data, output)
         elif arguments.command == "refresh":
             from .experiments import evaluate_prospective
 

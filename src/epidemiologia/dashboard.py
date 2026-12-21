@@ -81,6 +81,9 @@ def dashboard(data: pd.DataFrame, output: Path | None = None) -> Path:
         "predictions": predictions,
         "auto": auto,
         "forecast": _records(_read_report(output / "forecast.csv"), RESULT_COLUMNS),
+        "model_forecasts": _records(
+            _read_report(output / "model_forecasts.csv"), RESULT_COLUMNS
+        ),
         "metrics": _records(_read_report(output / "sequential_auto.csv")),
         "intervals": _records(_read_report(output / "interval_strategies.csv")),
         "metadata": {

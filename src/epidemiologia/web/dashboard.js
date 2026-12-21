@@ -28,11 +28,11 @@
     sarima: 'SARIMA',
   };
   const modelColors = {
-    auto: '#4263eb',
+    auto: '#9b86ff',
     persistence: '#8393af',
     seasonal: '#aa83d6',
     ridge: '#e5a152',
-    hgb: '#0ca6a6',
+    hgb: '#53e2d3',
     lightgbm: '#5d75df',
     sarima: '#da7f9d',
   };
@@ -45,6 +45,7 @@
     ...(Array.isArray(data.auto) ? data.auto : []),
   ];
   const forecasts = Array.isArray(data.forecast) ? data.forecast : [];
+  const modelForecasts = Array.isArray(data.model_forecasts) ? data.model_forecasts : [];
   const intervalReports = Array.isArray(data.intervals) ? data.intervals : [];
   const page = document.body.dataset.page || 'overview';
   document.querySelectorAll('.nav-link').forEach((link) => {
@@ -280,15 +281,24 @@
 
   function render() {
     const current = selection();
+    text(
+      'metadata-selection',
+      `${current.disease} · ${current.region} · ${modelName(current.model)} · horyzont ${current.horizon} tyg.`,
+    );
+    text('metadata-current', data.metadata?.data_cutoff || 'Brak metadanych');
+    text('metadata-benchmark', data.metadata?.benchmark_cutoff || 'Brak raportu testowego');
     const matches = (row) => row.disease === current.disease && row.region === current.region;
     const history = observations
       .filter(
         (row) => matches(row) && numeric(row.incidence) && Number.isFinite(Date.parse(row.date)),
       )
       .sort((a, b) => a.date.localeCompare(b.date));
-    const today = new Date().toISOString().slice(0, 10);
-    const future = forecasts
-      .filter((row) => matches(row) && (page !== 'trends' || row.target_date.slice(0, 10) > today))
+    const forecastSource =
+      page === 'trends' && current.model !== 'auto'
+        ? modelForecasts.filter((row) => row.model === current.model)
+        : forecasts;
+    const future = forecastSource
+      .filter((row) => matches(row) && row.target_date > row.origin)
       .sort((a, b) => a.horizon - b.horizon);
     const scored = predictions.filter(
       (row) =>
@@ -312,19 +322,18 @@
       'intervalCount',
       `${availableIntervals.length} przedziałów / ${selected.length} ocenionych celów`,
     );
+    text(
+      'forecast-intro',
+      `Prognoza ${modelName(page === 'trends' ? current.model : 'auto')} · najwyższy poziom w ośmiotygodniowym oknie`,
+    );
     renderLatest(history, future);
     renderRanking(scored, current.model);
     renderWeighted(scored);
     renderIntervals(current.disease);
 
-    if (page === 'trends') {
-      current.model = 'auto';
-      byId('model').value = 'auto';
-      byId('model').disabled = true;
-    }
     let chartHistory;
     let chartForecast;
-    if (current.model === 'auto') {
+    if (page === 'trends' || current.model === 'auto') {
       chartHistory = history;
       chartForecast = future;
       text(
@@ -347,7 +356,7 @@
       text(
         'chart-caption',
         future.length
-          ? 'Prognoza zgłoszonej zapadalności dla tygodni rozpoczynających się po dzisiejszej dacie. Zakres zależy od aktualności danych źródłowych.'
+          ? `Prognoza ${modelName(current.model)} na 1–8 tygodni po ostatniej obserwacji (${dateLabel(history.at(-1)?.date)}). To przyszłość względem danych źródłowych, które mogą być opóźnione.`
           : 'Brak przyszłych tygodni w zapisanej prognozie. Pobierz nowe dane i ponownie uruchom prognozowanie.',
       );
     if (selectedWeeks !== 'all' && chartHistory.length) {
@@ -383,10 +392,10 @@
       'live-status',
       `Wyświetlono ${selected.length} obserwacji ocenionych dla wszystkich modeli: ${current.disease}, ${current.region}, horyzont ${current.horizon} tygodni.`,
     );
-    exportRows = (current.model === 'auto' ? future : selected).map((row) => ({
+    exportRows = (page === 'trends' || current.model === 'auto' ? future : selected).map((row) => ({
       ...row,
       unit: 'reported_cases_per_100k',
-      snapshot: current.model === 'auto' ? 'current' : 'benchmark',
+      snapshot: page === 'trends' || current.model === 'auto' ? 'current' : 'benchmark',
     }));
     exportContext = current;
     const exportButton = byId('export');
@@ -452,12 +461,12 @@
         x2: right,
         y1: y(value),
         y2: y(value),
-        stroke: '#e8edf5',
+        stroke: '#302b48',
         'stroke-dasharray': tick ? '4 5' : '0',
       });
       make(
         'text',
-        { x: left - 12, y: y(value) + 4, 'text-anchor': 'end', fill: '#8a97ad', 'font-size': 11 },
+        { x: left - 12, y: y(value) + 4, 'text-anchor': 'end', fill: '#aaa8c4', 'font-size': 11 },
         tickFormat.format(value),
       );
     }
@@ -470,7 +479,7 @@
           x: x(date),
           y: 438,
           'text-anchor': index === 0 ? 'start' : index === 4 ? 'end' : 'middle',
-          fill: '#8a97ad',
+          fill: '#aaa8c4',
           'font-size': 11,
         },
         dateLabel(date),
@@ -483,7 +492,7 @@
         .slice()
         .reverse()
         .map((row) => [x(row.target_date), y(Math.max(0, Math.min(ceiling, row.lower90)))]);
-      make('path', { d: `${pointPath([...upper, ...lower])} Z`, fill: '#e6eaff', opacity: 0.8 });
+      make('path', { d: `${pointPath([...upper, ...lower])} Z`, fill: '#7660da', opacity: 0.22 });
     }
     let observedPath = '';
     history.forEach((row, index) => {
@@ -495,7 +504,7 @@
       make('path', {
         d: observedPath,
         fill: 'none',
-        stroke: '#0ca6a6',
+        stroke: '#53e2d3',
         'stroke-width': 2.8,
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
@@ -504,7 +513,7 @@
       make('path', {
         d: pointPath(valid.map((row) => [x(row.target_date), y(row.prediction)])),
         fill: 'none',
-        stroke: '#4263eb',
+        stroke: '#9b86ff',
         'stroke-width': 2.8,
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
@@ -516,7 +525,7 @@
         date: row.date,
         value: row.incidence,
         kind: 'Obserwacja',
-        color: '#0ca6a6',
+        color: '#53e2d3',
       })),
       ...valid.map((row) => ({
         date: row.target_date,
@@ -524,7 +533,7 @@
         lower: row.lower90,
         upper: row.upper90,
         kind: 'Prognoza',
-        color: '#4263eb',
+        color: '#9b86ff',
       })),
     ];
     const focusLine = make('line', {
@@ -608,7 +617,7 @@
         cx: x(row.target_date),
         cy: y(row.prediction),
         r: 3.8,
-        fill: '#4263eb',
+        fill: '#9b86ff',
         stroke: '#fff',
         'stroke-width': 1.8,
         tabindex: 0,
@@ -728,7 +737,14 @@
   );
   fillOptions(
     'model',
-    ['auto', ...new Set(predictions.filter((row) => row.model !== 'auto').map((row) => row.model))],
+    [
+      'auto',
+      ...new Set(
+        (page === 'trends' ? modelForecasts : predictions)
+          .filter((row) => row.model !== 'auto')
+          .map((row) => row.model),
+      ),
+    ],
     page === 'history' ? 'hgb' : 'auto',
     modelName,
   );

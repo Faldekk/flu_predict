@@ -123,3 +123,42 @@ class DashboardTests(unittest.TestCase):
             html, parsed, payload = self.build(data, directory)
             self.assertNotIn(malicious, html)
             self.assertEqual(payload["history"][0]["region"], malicious)
+
+
+class FutureModelPayloadTests(unittest.TestCase):
+    def test_independent_future_models_are_embedded_without_replacing_auto(self):
+        data = synthetic_panel(10)
+        origin = data.date.max()
+        rows = [
+            dict(
+                model=name,
+                disease="Grypa",
+                region="ŁÓDZKIE",
+                origin=origin,
+                target_date=origin + pd.Timedelta(weeks=1),
+                horizon=1,
+                prediction=value,
+            )
+            for name, value in (("ridge", 12.0), ("hgb", 34.0))
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            pd.DataFrame(rows).to_csv(output / "model_forecasts.csv", index=False)
+            pd.DataFrame([dict(rows[0], prediction=56.0)]).to_csv(
+                output / "forecast.csv", index=False
+            )
+            with patch("builtins.print"):
+                path = dashboard(data, output)
+            parser = DashboardParser()
+            parser.feed(path.read_text(encoding="utf-8"))
+            payload = json.loads("".join(parser.json_parts))
+            self.assertEqual(
+                [row["prediction"] for row in payload["model_forecasts"]], [12.0, 34.0]
+            )
+            self.assertEqual(payload["forecast"][0]["prediction"], 56.0)
+            self.assertTrue(
+                all(
+                    row["target_date"] > row["origin"]
+                    for row in payload["model_forecasts"]
+                )
+            )

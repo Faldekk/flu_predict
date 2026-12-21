@@ -14,7 +14,7 @@ Inspiracja: [kolekcja dashboardów Design4Users](https://design4users.com/dashbo
 
 ## Kontrakt danych
 
-Historia bieżąca i zamrożona historia benchmarku są rozdzielone. Historyczne modele korzystają z obserwacji tej samej wersji danych co ich błędy. Tryb auto prezentuje aktualne prognozy i bieżącą historię. Maksimum prognozy dotyczy jedynie najbliższych ośmiu tygodni.
+Historia bieżąca i zamrożona historia benchmarku są rozdzielone. Zakładka „Trendy” pokazuje bieżącą historię i osobne prognozy przyszłości modeli: ostatnia wartość, sezonowy, Ridge, HGB i LightGBM, a także prognozę Auto. Każde uruchomienie `python main.py dashboard` przelicza warianty na aktualnym lokalnym zbiorze i zapisuje je w `reports/study/model_forecasts.csv`, bez nadpisywania prognozy Auto. Przyszłość oznacza 1–8 tygodni po ostatniej obserwacji, a niekoniecznie po dzisiejszej dacie, jeśli źródło jest opóźnione. Historyczne modele w zakładce testów korzystają z obserwacji tej samej wersji danych co ich błędy. Maksimum prognozy dotyczy jedynie najbliższych ośmiu tygodni.
 
 MAE, bias i ranking regionalny są obliczane z tych samych wspólnych celów dla wskazanej choroby, regionu i horyzontu. Pokrycie liczymy tylko tam, gdzie przedział jest dostępny. Tabela strategii kalibracji obejmuje wszystkie regiony i horyzonty wybranej choroby; jej zakres jest opisany w interfejsie.
 

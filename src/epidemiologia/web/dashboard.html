@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>EpiView · Obserwatorium epidemiologiczne</title>
+    <meta name="color-scheme" content="dark" />
+    <title>RME · Obserwatorium epidemiologiczne</title>
     <style>
       :root {
         font:
@@ -1059,11 +1059,486 @@
         color: #62718a;
         line-height: 1.6;
       }
+      .dataset-context {
+        background: white;
+        border: 1px solid #e3e8f1;
+        border-radius: 14px;
+        padding: 18px 22px;
+        margin-bottom: 24px;
+        color: #182740;
+      }
+      .dataset-context summary {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .dataset-context summary span {
+        font-weight: 400;
+        font-size: 12px;
+        color: #62718a;
+        margin-left: 12px;
+      }
+      .dataset-context dl {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin: 24px 0;
+      }
+      .dataset-context dt {
+        font-size: 11px;
+        color: #62718a;
+        margin-bottom: 7px;
+      }
+      .dataset-context dd {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .dataset-context p,
+      .dataset-context a {
+        font-size: 13px;
+        line-height: 1.7;
+      }
+      .dataset-context a {
+        color: #4263eb;
+      }
+      @media (max-width: 760px) {
+        .dataset-context dl {
+          grid-template-columns: 1fr;
+        }
+        .dataset-context summary span {
+          display: block;
+          margin: 8px 0;
+        }
+      }
+
+      :root {
+        color-scheme: dark;
+        --blue: #8b7bff;
+        --teal: #55ead5;
+        --muted: #a9acc5;
+        --line: #292840;
+        --ink: #eeedff;
+        background: #050514;
+        color: #eeedff;
+      }
+      body {
+        background: radial-gradient(ellipse at 90% 0%, #24144d55, transparent 55%), #050514;
+        color: #eeedff;
+      }
+      .sidebar,
+      .topbar,
+      header {
+        background: #0b0b1c !important;
+        border-color: #292840 !important;
+      }
+      .panel,
+      .card,
+      .metric-card,
+      .filters,
+      .filter-bar,
+      .dataset-context,
+      article {
+        background: linear-gradient(145deg, #14132a, #0d0e22) !important;
+        border-color: #302b4d !important;
+        box-shadow: 0 12px 34px #0003 !important;
+      }
+      h1,
+      h2,
+      h3,
+      strong,
+      .metric-value,
+      .model-name {
+        color: #ecebff !important;
+      }
+      h1 {
+        background: linear-gradient(110deg, #bce6ff, #9d8bff);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent !important;
+      }
+      p,
+      dt,
+      dd,
+      label,
+      td,
+      th,
+      span,
+      .table-note,
+      .panel-subtitle {
+        color: #b6b8d2;
+      }
+      a {
+        color: #b1a3ff;
+      }
+      .nav-link.active,
+      .nav-link[aria-current],
+      tr.is-selected td {
+        background: #29204c !important;
+        color: #c5baff !important;
+      }
+      .brand,
+      .brand-name {
+        color: #edeaff !important;
+      }
+      button,
+      select,
+      input {
+        background: #1b1933 !important;
+        border: 1px solid #403765 !important;
+        color: #e4e0ff !important;
+        border-radius: 9px;
+      }
+      button:hover {
+        background: #392865 !important;
+        border-color: #9c85ff !important;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #8e7bff;
+        outline-offset: 3px;
+      }
+      #export {
+        background: linear-gradient(105deg, #328cff, #6537ff) !important;
+        color: white !important;
+        border: 0 !important;
+      }
+      option {
+        background: #17152d;
+        color: #eeedff;
+      }
+      th {
+        background: #101024 !important;
+        color: #c8c3e3 !important;
+      }
+      td,
+      th,
+      .panel-header,
+      .panel-footer,
+      .filter-field {
+        border-color: #292840 !important;
+      }
+      .sidebar-bottom,
+      .badge,
+      .status-badge,
+      .trend-range-options,
+      .chart-unit,
+      .research-card {
+        background: #1a1533 !important;
+        border-color: #362758 !important;
+      }
+      .trend-range-options button[aria-pressed='true'] {
+        background: #6144cd !important;
+        color: white !important;
+        box-shadow: 0 0 15px #8e5aff33;
+      }
+      .chart-shell {
+        background: transparent !important;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #3e355e;
+        border-radius: 8px;
+      }
+      .filterbar,
+      .development-badge {
+        background: #14132a !important;
+        border-color: #302b4d !important;
+      }
+      .filterbar select {
+        background: #1b1933 !important;
+      }
+      .dataset-context,
+      .dataset-context summary {
+        color: #e0dcfa !important;
+      }
+
+      :root {
+        --blue: #a291ff;
+        --teal: #5cdbc8;
+        --line: #2a3346;
+        --ink: #edf1fa;
+        --muted: #a9b5cb;
+        background: #090c15;
+        color: #edf1fa;
+      }
+      body {
+        background: #090c15 !important;
+        color: #edf1fa !important;
+      }
+      .sidebar,
+      .topbar {
+        background: #0e1321 !important;
+        border-color: #273146 !important;
+      }
+      .panel,
+      .card,
+      .filterbar,
+      .dataset-context,
+      article {
+        background: #141b2b !important;
+        border-color: #2b364d !important;
+        box-shadow: 0 8px 24px #0002 !important;
+      }
+      p,
+      dt,
+      dd,
+      label,
+      td,
+      th,
+      span,
+      .table-note,
+      .panel-subtitle {
+        color: #b5c1d5;
+      }
+      h1,
+      h2,
+      h3,
+      strong,
+      .metric-value {
+        color: #eef2fb !important;
+      }
+      h1 {
+        background: none !important;
+        -webkit-text-fill-color: #eef2fb;
+      }
+      button,
+      select,
+      input {
+        background: #1b263b !important;
+        color: #e3eafa !important;
+        border-color: #3b4b68 !important;
+      }
+      .nav-link.active,
+      .nav-link[aria-current],
+      tr.is-selected td {
+        background: #292c4d !important;
+        color: #c7bcff !important;
+      }
+      .sidebar-bottom,
+      .badge,
+      .development-badge,
+      .trend-range-options {
+        background: #1b2338 !important;
+      }
+      .sidebar {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 14px 28px !important;
+        border-bottom: 1px solid #273146;
+        transform: none !important;
+        overflow: visible !important;
+      }
+      .sidebar .brand {
+        margin: 0;
+        flex-shrink: 0;
+      }
+      .sidebar .brand-name small {
+        display: none;
+      }
+      .sidebar .brand-icon {
+        width: 32px;
+        height: 32px;
+      }
+      .sidebar .nav-label,
+      .sidebar .sidebar-bottom {
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 0;
+      }
+      .sidebar .nav-link {
+        margin: 0;
+        padding: 10px 12px;
+        white-space: nowrap;
+        font-size: 12px;
+      }
+      .workspace {
+        margin-left: 0 !important;
+      }
+      .menu-toggle {
+        display: none !important;
+      }
+      .sidebar nav svg {
+        width: 16px;
+        height: 16px;
+      }
+      .forecast-panel {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 12px 24px;
+        padding: 20px 24px;
+        align-items: center;
+        min-height: 0 !important;
+      }
+      .forecast-panel .panel-header {
+        grid-column: 1/-1;
+        padding: 0 !important;
+        border: 0;
+        margin: 0;
+      }
+      .forecast-intro {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .forecast-number {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .forecast-number strong {
+        font-size: 30px !important;
+      }
+      .forecast-panel .peak-date {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .forecast-divider {
+        display: none;
+      }
+      .forecast-panel .change-row {
+        grid-column: 1/3;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .forecast-note {
+        grid-column: 1/-1;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      @media (max-width: 760px) {
+        .sidebar {
+          display: block;
+          padding: 14px 16px !important;
+        }
+        .sidebar nav {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          margin-top: 12px;
+          padding-bottom: 4px;
+        }
+        .forecast-panel {
+          grid-template-columns: 1fr;
+          padding: 18px;
+        }
+        .forecast-panel .panel-header,
+        .forecast-panel .change-row,
+        .forecast-note {
+          grid-column: 1;
+        }
+        .sidebar .nav-link {
+          padding: 9px 10px;
+        }
+      }
+
+      .rme-nav {
+        position: static;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 16px 28px;
+        background: #0e1321 !important;
+        border-bottom: 1px solid #2b364d;
+      }
+      .rme-nav .brand {
+        display: flex;
+        align-items: center;
+        margin: 0;
+        gap: 12px;
+        flex-shrink: 0;
+        text-decoration: none;
+      }
+      .rme-nav .brand-name {
+        font-size: 23px;
+      }
+      .rme-nav .brand-name small,
+      .rme-nav .nav-label,
+      .rme-nav .sidebar-bottom {
+        display: none;
+      }
+      .rme-nav nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-width: 0;
+      }
+      .rme-nav .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 10px 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .rme-nav .nav-link svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+      }
+      .workspace {
+        margin: 0 !important;
+        width: 100%;
+        min-width: 0;
+      }
+      .research-card,
+      .research-note,
+      .sidebar-note {
+        background: #182137 !important;
+        color: #c2cce0 !important;
+        border-color: #35405a !important;
+      }
+      .filterbar,
+      .cards,
+      .tables-layout,
+      .trends-layout,
+      main {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .card,
+      .panel {
+        min-width: 0;
+      }
+      .filter select {
+        width: 100%;
+        min-width: 0;
+      }
+      @media (max-width: 1000px) {
+        .rme-nav {
+          display: block;
+          padding: 14px 18px;
+        }
+        .rme-nav nav {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          margin-top: 12px;
+          padding-bottom: 5px;
+        }
+        .rme-nav .nav-link {
+          font-size: 12px;
+        }
+      }
     </style>
   </head>
   <body data-page="__PAGE__">
-    <aside id="sidebar" class="sidebar" aria-label="Nawigacja główna">
-      <a class="brand" href="dashboard.html" aria-label="EpiView — przegląd">
+    <header id="sidebar" class="rme-nav" aria-label="Nawigacja główna">
+      <a class="brand" href="dashboard.html" aria-label="RME — przegląd">
         <span class="brand-icon"
           ><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path
@@ -1074,9 +1549,7 @@
               stroke-linejoin="round"
             /></svg
         ></span>
-        <span class="brand-name"
-          >epi<span style="color: #4263eb">view</span><small>Regional intelligence</small></span
-        >
+        <span class="brand-name">RME<small>Regional intelligence</small></span>
       </a>
       <p class="nav-label">Obserwatorium</p>
       <nav aria-label="Sekcje dashboardu">
@@ -1156,7 +1629,7 @@
         </div>
         <p class="sidebar-credit">16 województw · 3 choroby</p>
       </div>
-    </aside>
+    </header>
     <div class="workspace">
       <header class="topbar">
         <button
@@ -1232,6 +1705,43 @@
           </div>
           <a href="explanations.html">Wyjaśnienie modeli i metryk →</a>
         </section>
+        <details class="dataset-context">
+          <summary>
+            O danych i zakresie analizy <span>Źródło · jednostki · wersja danych</span>
+          </summary>
+          <dl>
+            <div>
+              <dt>Źródło</dt>
+              <dd>Centrum e-Zdrowia</dd>
+            </div>
+            <div>
+              <dt>Co mierzymy</dt>
+              <dd>Zgłoszone przypadki na 100 tys. mieszkańców</dd>
+            </div>
+            <div>
+              <dt>Częstotliwość</dt>
+              <dd>Tygodnie ISO; data oznacza poniedziałek tygodnia</dd>
+            </div>
+            <div>
+              <dt>Wybrany zakres</dt>
+              <dd id="metadata-selection">Wybierz zakres w filtrach</dd>
+            </div>
+            <div>
+              <dt>Ostatni tydzień bieżących danych</dt>
+              <dd id="metadata-current">—</dd>
+            </div>
+            <div>
+              <dt>Ostatni tydzień wersji testowej</dt>
+              <dd id="metadata-benchmark">—</dd>
+            </div>
+          </dl>
+          <p>
+            Wersja bieżąca służy do prezentacji aktualnej sytuacji. Test historyczny korzysta z
+            zachowanej wersji obserwacji, na której obliczono błędy. Późniejsze rewizje źródła mogą
+            zmieniać wcześniejsze wartości. Brak odczytu nie oznacza zera.
+          </p>
+          <a href="explanations.html">Definicje wskaźników i sposób oceny →</a>
+        </details>
         <section id="overview" aria-labelledby="page-title">
           <div class="page-heading">
             <div>
@@ -1354,6 +1864,40 @@
           </div>
         </section>
         <div class="trends-layout">
+          <aside class="panel forecast-panel" aria-labelledby="forecast-title">
+            <div class="panel-header">
+              <h2 id="forecast-title">Horyzont prognozy</h2>
+              <span class="panel-tag">1–8 tygodni</span>
+            </div>
+            <div class="forecast-intro" id="forecast-intro">
+              Najwyższy prognozowany poziom w ośmiotygodniowym oknie
+            </div>
+            <div class="forecast-number">
+              <strong id="forecast-peak">—</strong><span>przypadków /100 tys. mieszkańców</span>
+            </div>
+            <div class="peak-date">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              >
+                <rect x="4" y="5" width="16" height="16" rx="2" />
+                <path d="M8 3v4m8-4v4M4 10h16" /></svg
+              ><span id="forecast-peak-date">Brak dostępnej prognozy</span>
+            </div>
+            <div class="forecast-divider"></div>
+            <div class="change-row">
+              <span>Zmiana ostatniego odczytu t/t</span
+              ><strong id="weekly-change" data-trend="missing">—</strong>
+            </div>
+            <p class="forecast-note">
+              Maksimum tego okna nie musi być szczytem całego sezonu. Prognozy opisują zgłoszone
+              przypadki, a nie wszystkie zakażenia.
+            </p>
+          </aside>
           <section id="trends" class="panel" aria-labelledby="trends-title">
             <div class="panel-header">
               <div>
@@ -1395,40 +1939,6 @@
               <span>Tygodniowa zapadalność</span><span>Źródło: Centrum e-Zdrowia</span>
             </div>
           </section>
-          <aside class="panel forecast-panel" aria-labelledby="forecast-title">
-            <div class="panel-header">
-              <h2 id="forecast-title">Horyzont prognozy</h2>
-              <span class="panel-tag">1–8 tygodni</span>
-            </div>
-            <div class="forecast-intro">
-              Aktualna prognoza auto · najwyższy poziom<br />w najbliższym ośmiotygodniowym oknie
-            </div>
-            <div class="forecast-number">
-              <strong id="forecast-peak">—</strong><span>przypadków /100 tys. mieszkańców</span>
-            </div>
-            <div class="peak-date">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-              >
-                <rect x="4" y="5" width="16" height="16" rx="2" />
-                <path d="M8 3v4m8-4v4M4 10h16" /></svg
-              ><span id="forecast-peak-date">Brak dostępnej prognozy</span>
-            </div>
-            <div class="forecast-divider"></div>
-            <div class="change-row">
-              <span>Zmiana ostatniego odczytu t/t</span
-              ><strong id="weekly-change" data-trend="missing">—</strong>
-            </div>
-            <p class="forecast-note">
-              Maksimum tego okna nie musi być szczytem całego sezonu. Prognozy opisują zgłoszone
-              przypadki, a nie wszystkie zakażenia.
-            </p>
-          </aside>
         </div>
         <div class="tables-layout">
           <section id="models" class="panel" aria-labelledby="models-title">

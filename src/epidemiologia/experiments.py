@@ -313,6 +313,7 @@ def forecast_v2(
     output: Path | None = None,
     selection_path: Path | None = None,
     region: str | None = None,
+    persist: bool = True,
 ) -> pd.DataFrame:
     require_complete_panel(data)
     if region and region.upper() not in REGIONS:
@@ -406,6 +407,8 @@ def forecast_v2(
     ]
     result = result[columns]
     result["unit"] = "reported_cases_per_100k"
+    if not persist:
+        return result
     atomic_write(output / "forecast.csv", result.to_csv(index=False).encode("utf-8"))
     peaks = result.loc[result.groupby(["disease", "region"]).prediction.idxmax()]
     atomic_write(output / "peaks.csv", peaks.to_csv(index=False).encode("utf-8"))
@@ -480,5 +483,19 @@ def evaluate_prospective(
         print(result.round(4).to_string(index=False))
     atomic_write(
         output / "prospective_metrics.csv", result.to_csv(index=False).encode("utf-8")
+    )
+    return result
+
+
+def forecast_dashboard_models(data: pd.DataFrame, output: Path) -> pd.DataFrame:
+    """Przelicza warianty przyszłości bez nadpisywania prognozy Auto."""
+    names = ("persistence", "seasonal", "ridge", "hgb", "lightgbm")
+    forecasts = []
+    for name in names:
+        print(f"Prognoza przyszłych tygodni: {name}", flush=True)
+        forecasts.append(forecast_v2(data, name, output=output, persist=False))
+    result = pd.concat(forecasts, ignore_index=True)
+    atomic_write(
+        output / "model_forecasts.csv", result.to_csv(index=False).encode("utf-8")
     )
     return result

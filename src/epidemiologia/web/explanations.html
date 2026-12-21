@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Jak działają modele · EpiView</title
+  /><title>Jak działają modele · RME</title
   ><style>
     body {
       font: 16px system-ui;
@@ -32,6 +32,324 @@
     }
     h2 {
       font-size: 21px;
+    }
+
+    :root {
+      color-scheme: dark;
+      --blue: #8b7bff;
+      --teal: #55ead5;
+      --muted: #a9acc5;
+      --line: #292840;
+      --ink: #eeedff;
+      background: #050514;
+      color: #eeedff;
+    }
+    body {
+      background: radial-gradient(ellipse at 90% 0%, #24144d55, transparent 55%), #050514;
+      color: #eeedff;
+    }
+    .sidebar,
+    .topbar,
+    header {
+      background: #0b0b1c !important;
+      border-color: #292840 !important;
+    }
+    .panel,
+    .card,
+    .metric-card,
+    .filters,
+    .filter-bar,
+    .dataset-context,
+    article {
+      background: linear-gradient(145deg, #14132a, #0d0e22) !important;
+      border-color: #302b4d !important;
+      box-shadow: 0 12px 34px #0003 !important;
+    }
+    h1,
+    h2,
+    h3,
+    strong,
+    .metric-value,
+    .model-name {
+      color: #ecebff !important;
+    }
+    h1 {
+      background: linear-gradient(110deg, #bce6ff, #9d8bff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent !important;
+    }
+    p,
+    dt,
+    dd,
+    label,
+    td,
+    th,
+    span,
+    .table-note,
+    .panel-subtitle {
+      color: #b6b8d2;
+    }
+    a {
+      color: #b1a3ff;
+    }
+    .nav-link.active,
+    .nav-link[aria-current],
+    tr.is-selected td {
+      background: #29204c !important;
+      color: #c5baff !important;
+    }
+    .brand,
+    .brand-name {
+      color: #edeaff !important;
+    }
+    button,
+    select,
+    input {
+      background: #1b1933 !important;
+      border: 1px solid #403765 !important;
+      color: #e4e0ff !important;
+      border-radius: 9px;
+    }
+    button:hover {
+      background: #392865 !important;
+      border-color: #9c85ff !important;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #8e7bff;
+      outline-offset: 3px;
+    }
+    #export {
+      background: linear-gradient(105deg, #328cff, #6537ff) !important;
+      color: white !important;
+      border: 0 !important;
+    }
+    option {
+      background: #17152d;
+      color: #eeedff;
+    }
+    th {
+      background: #101024 !important;
+      color: #c8c3e3 !important;
+    }
+    td,
+    th,
+    .panel-header,
+    .panel-footer,
+    .filter-field {
+      border-color: #292840 !important;
+    }
+    .sidebar-bottom,
+    .badge,
+    .status-badge,
+    .trend-range-options,
+    .chart-unit,
+    .research-card {
+      background: #1a1533 !important;
+      border-color: #362758 !important;
+    }
+    .trend-range-options button[aria-pressed='true'] {
+      background: #6144cd !important;
+      color: white !important;
+      box-shadow: 0 0 15px #8e5aff33;
+    }
+    .chart-shell {
+      background: transparent !important;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3e355e;
+      border-radius: 8px;
+    }
+
+    :root {
+      --blue: #a291ff;
+      --teal: #5cdbc8;
+      --line: #2a3346;
+      --ink: #edf1fa;
+      --muted: #a9b5cb;
+      background: #090c15;
+      color: #edf1fa;
+    }
+    body {
+      background: #090c15 !important;
+      color: #edf1fa !important;
+    }
+    .sidebar,
+    .topbar {
+      background: #0e1321 !important;
+      border-color: #273146 !important;
+    }
+    .panel,
+    .card,
+    .filterbar,
+    .dataset-context,
+    article {
+      background: #141b2b !important;
+      border-color: #2b364d !important;
+      box-shadow: 0 8px 24px #0002 !important;
+    }
+    p,
+    dt,
+    dd,
+    label,
+    td,
+    th,
+    span,
+    .table-note,
+    .panel-subtitle {
+      color: #b5c1d5;
+    }
+    h1,
+    h2,
+    h3,
+    strong,
+    .metric-value {
+      color: #eef2fb !important;
+    }
+    h1 {
+      background: none !important;
+      -webkit-text-fill-color: #eef2fb;
+    }
+    button,
+    select,
+    input {
+      background: #1b263b !important;
+      color: #e3eafa !important;
+      border-color: #3b4b68 !important;
+    }
+    .nav-link.active,
+    .nav-link[aria-current],
+    tr.is-selected td {
+      background: #292c4d !important;
+      color: #c7bcff !important;
+    }
+    .sidebar-bottom,
+    .badge,
+    .development-badge,
+    .trend-range-options {
+      background: #1b2338 !important;
+    }
+    .sidebar {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      padding: 14px 28px !important;
+      border-bottom: 1px solid #273146;
+      transform: none !important;
+      overflow: visible !important;
+    }
+    .sidebar .brand {
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .sidebar .brand-name small {
+      display: none;
+    }
+    .sidebar .brand-icon {
+      width: 32px;
+      height: 32px;
+    }
+    .sidebar .nav-label,
+    .sidebar .sidebar-bottom {
+      display: none;
+    }
+    .sidebar nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0;
+    }
+    .sidebar .nav-link {
+      margin: 0;
+      padding: 10px 12px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .workspace {
+      margin-left: 0 !important;
+    }
+    .menu-toggle {
+      display: none !important;
+    }
+    .sidebar nav svg {
+      width: 16px;
+      height: 16px;
+    }
+    .forecast-panel {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 12px 24px;
+      padding: 20px 24px;
+      align-items: center;
+      min-height: 0 !important;
+    }
+    .forecast-panel .panel-header {
+      grid-column: 1/-1;
+      padding: 0 !important;
+      border: 0;
+      margin: 0;
+    }
+    .forecast-intro {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .forecast-number {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .forecast-number strong {
+      font-size: 30px !important;
+    }
+    .forecast-panel .peak-date {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .forecast-divider {
+      display: none;
+    }
+    .forecast-panel .change-row {
+      grid-column: 1/3;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .forecast-note {
+      grid-column: 1/-1;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    @media (max-width: 760px) {
+      .sidebar {
+        display: block;
+        padding: 14px 16px !important;
+      }
+      .sidebar nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-top: 12px;
+        padding-bottom: 4px;
+      }
+      .forecast-panel {
+        grid-template-columns: 1fr;
+        padding: 18px;
+      }
+      .forecast-panel .panel-header,
+      .forecast-panel .change-row,
+      .forecast-note {
+        grid-column: 1;
+      }
+      .sidebar .nav-link {
+        padding: 9px 10px;
+      }
     }
   </style>
   <main>
@@ -145,6 +463,37 @@
         wyglądać dobrze poza falą, ale mylić termin i wysokość maksimum. Sprawdzaj różne regiony i
         horyzonty; obserwacje należą do zamrożonej wersji danych użytej w benchmarku.
       </p>
+    </article>
+    <article>
+      <h2>Jak korzystać z danych</h2>
+      <p>
+        Najpierw wybierz chorobę i województwo, następnie model oraz liczbę tygodni do przodu.
+        Sprawdź datę ostatnich obserwacji: horyzont liczymy od danych wejściowych, więc starsza
+        publikacja może ograniczać liczbę tygodni, które nadal są przyszłością.
+      </p>
+      <p>
+        Na wykresie obserwacje i prognozy mają osobne oznaczenia. Przedział opisuje rozrzut
+        prognozy, a nie odsetek chorych. Tabela modeli dotyczy wybranego regionu i horyzontu. Tabela
+        kalibracji agreguje wszystkie województwa i horyzonty dla wybranej choroby. Jednostki i
+        zakres należy sprawdzić przed porównaniem wartości.
+      </p>
+    </article>
+    <article>
+      <h2>Dlaczego pokazujemy metadane</h2>
+      <p>
+        Źródło, definicja wskaźnika, data i zakres terytorialny pomagają ocenić, czy dane
+        odpowiadają na zadane pytanie. Interfejs nawiązuje do zasad opisanych przez Miroslava Hudeca
+        i Pavla Büchlera w pracy
+        <em>Metadata and website design for statistical data dissemination</em>. Wykorzystano
+        abstrakt dostępny u wydawcy: nacisk na metadane opisowe, czytelność i spójną nawigację.
+        Praca nie jest źródłem wyglądu kart ani metod prognozowania.
+      </p>
+      <a
+        href="https://management-stari.fon.bg.ac.rs/index.php?catid=11%3Amanagement-52&amp;id=51%3Ametapodaci-i-projektovanje-veb-stranice-za-diseminaciju-statistikih-podataka&amp;lang=en&amp;option=com_content&amp;view=article"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Abstrakt na stronie wydawcy</a
+      >
     </article>
   </main>
 </html>

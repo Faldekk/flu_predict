@@ -38,3 +38,15 @@ node_modules/
 
 # Coverage reports
 coverage.xml
+
+# Wersjonowane dane i prognozy dashboardu
+!/data/processed/
+/data/processed/*
+!/data/processed/weekly.csv
+!/reports/
+/reports/*
+!/reports/study/
+/reports/study/*
+!/reports/study/model_forecasts.csv
+!/reports/study/forecast.csv
+!/reports/study/forecast_metadata.json
